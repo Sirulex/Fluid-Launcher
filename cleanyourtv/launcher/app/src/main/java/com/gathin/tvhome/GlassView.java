@@ -31,6 +31,7 @@ public class GlassView extends View {
     private boolean flat;
     private boolean halo;
     private boolean quiet;
+    private boolean softLighting;
 
     public GlassView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -85,6 +86,13 @@ public class GlassView extends View {
         invalidate();
     }
 
+    void setSoftLighting(boolean enabled) {
+        softLighting = enabled;
+        fill.setAlpha(enabled ? 110 : 255);
+        specular.setAlpha(enabled ? 65 : 255);
+        invalidate();
+    }
+
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
@@ -97,7 +105,9 @@ public class GlassView extends View {
         float inset = 6f * density;   // room for the glow
         rect.set(inset, inset, getWidth() - inset, getHeight() - inset);
         if (quiet) {
-            canvas.drawRoundRect(rect, radius, radius, quietRim);
+            // An inner stroke stays on the artwork as the tile and the spring pass through subpixels.
+            rect.inset(density, density);
+            canvas.drawRoundRect(rect, radius - density, radius - density, quietRim);
             return;
         }
 
@@ -107,7 +117,8 @@ public class GlassView extends View {
         if (!flat || halo) {
             int rings = 12;
             float step = inset / rings;
-            int alpha = flat ? glowAlpha / 2 : glowAlpha;
+            int alpha = glowAlpha / (softLighting ? 3 : 1);
+            if (flat) alpha /= 2;
             glow.setStrokeWidth(step + 0.5f);
             for (int i = 0; i < rings; i++) {
                 float o = step * (i + 0.5f);

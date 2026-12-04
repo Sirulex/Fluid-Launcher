@@ -3,6 +3,7 @@ package com.gathin.tvhome;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -102,6 +103,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
 
     private static final int LAUNCHER_SETTINGS_REQUEST = 42;
+    private static final String SOFT_FOCUS_LIGHTING = "soft_focus_lighting";
     /** Sent by QuickSettingsActivity: open Launcher settings from here so Home rebuilds when they close. */
     static final String ACTION_LAUNCHER_SETTINGS = "com.gathin.tvhome.action.LAUNCHER_SETTINGS";
     /** Sent by the "library" action word of app_keys: open the App library over Home (needs app_library). */
@@ -129,7 +131,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private final Runnable showIdleClock = () -> startActivity(new Intent(this, ClockActivity.class));
     private String liveTvAction;
     private String liveTvInputId;
-    /** The app library is on (config.xml, app_library): only then can the tile menu take an app off Home. */
+    /** The app library is on (config.xml, app_library). */
     private boolean appLibraryEnabled;
     /** The same opt-in menu is available from either hold-OK or the remote's Menu key. */
     private boolean tileMenuEnabled;
@@ -157,6 +159,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml ambient_glow, overridable by a theme. Off: the glow view is gone and no fade or colour animator
      *  is started for it, so a focus move costs nothing extra on a launcher that runs all day. */
     private boolean ambientGlow;
+    private boolean softFocusLighting;
     /** config.xml app_glow: the highlight takes the focused app's colour on every tile. */
     private boolean appGlow;
     /** config.xml glow_style: the shape setAmbient paints the glow mask in. */
@@ -523,6 +526,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
+        softFocusLighting = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE)
+                .getBoolean(SOFT_FOCUS_LIGHTING, true);
+        glass.setSoftLighting(softFocusLighting);
         if (festive) glass.setAccent(festival.accentColor());
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
@@ -1300,8 +1306,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // One LEANBACK query for both the tiles and the card checks.
         final List<ResolveInfo> leanback = getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0);
-        cards = moduleCards ? CardFeature.run(() -> Cards.discover(this, hiddenApps,
-                () -> Cards.load(Cards.storeFile(this)), leanback), none) : none;
+        cards = moduleCards ? CardFeature.run(() -> {
+            Set<String> excluded = new HashSet<>(hiddenApps);
+            excluded.addAll(LibraryApps.loadRemoved(this));
+            return Cards.discover(this, excluded, () -> Cards.load(Cards.storeFile(this)), leanback);
+        }, none) : none;
         adapter.reload(cards.isEmpty() ? none : CardFeature.run(() -> Cards.shown(cards), none), leanback);
         lastFocusedKey = returnKey;
         lastFocused = returnSlot;
@@ -2263,6 +2272,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             canvas.drawRect(0, 0, w, h, paint);
             glow = new BitmapDrawable(getResources(), bmp);
             glow.setGravity(Gravity.FILL);
+            glow.setAlpha(ambientLightAlpha());
             ambient.setBackground(glow);
         }
         // The default tint mode, SRC_IN, keeps the mask's alpha and takes the colour from the tint.
@@ -3853,6 +3863,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (moduleCards) addSettingsMenuRow(rows, popup, R.string.module_cards, this::showModuleCards);
         if (watchNext != null) addSettingsMenuRow(rows, popup,
                 watchNext.enabled() ? R.string.watch_next_hide : R.string.watch_next_show, watchNext::toggle);
+        addSettingsMenuRow(rows, popup, R.string.hidden_apps, this::showHiddenApps);
+        addSettingsMenuRow(rows, popup, R.string.focus_lighting, this::showFocusLighting);
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
@@ -3865,6 +3877,54 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         rows.getChildAt(0).requestFocus();
     }
 
+    private void showHiddenApps() {
+        List<String> packages = new ArrayList<>(LibraryApps.loadRemoved(this));
+        PackageManager pm = getPackageManager();
+        Map<String, String> labels = new HashMap<>();
+        for (String pkg : packages) {
+            try {
+                labels.put(pkg, Cards.cleanLabel(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString(), pkg));
+            } catch (PackageManager.NameNotFoundException ignored) {
+                labels.put(pkg, pkg);
+            }
+        }
+        packages.sort((a, b) -> {
+            int order = labels.get(a).compareToIgnoreCase(labels.get(b));
+            return order != 0 ? order : a.compareTo(b);
+        });
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this).setTitle(R.string.hidden_apps);
+        if (packages.isEmpty()) dialog.setMessage(R.string.hidden_apps_empty);
+        else {
+            String[] choices = new String[packages.size()];
+            for (int i = 0; i < packages.size(); i++) {
+                choices[i] = getString(R.string.hidden_app_restore, labels.get(packages.get(i)));
+            }
+            dialog.setItems(choices, (window, choice) -> setAppOnHome(packages.get(choice), true));
+        }
+        dialog.setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void setAppOnHome(String pkg, boolean visible) {
+        if (LibraryApps.save(this, pkg, visible)) reloadApps(true, true, false);
+        else Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show();
+    }
+
+    private void showFocusLighting() {
+        String[] choices = {getString(R.string.focus_lighting_soft), getString(R.string.focus_lighting_standard)};
+        new AlertDialog.Builder(this).setTitle(R.string.focus_lighting)
+                .setSingleChoiceItems(choices, softFocusLighting ? 0 : 1, (dialog, choice) -> {
+                    softFocusLighting = choice == 0;
+                    getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).edit()
+                            .putBoolean(SOFT_FOCUS_LIGHTING, softFocusLighting).apply();
+                    glass.setSoftLighting(softFocusLighting);
+                    Drawable background = ambient.getBackground();
+                    if (background != null) background.setAlpha(ambientLightAlpha());
+                    dialog.dismiss();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private int ambientLightAlpha() { return softFocusLighting ? 145 : 255; }
+
     /** A tile configured with launch_actions "input:<id>" (config.xml): switch to that TV input directly,
      *  the same path the Inputs menu's own rows use, instead of opening the input's owning app normally. */
     @Override
@@ -3874,7 +3934,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /**
      * Hold OK on a tile: a glass menu next to it. Move starts reorder mode with this tile already picked up;
-     * Remove from Home takes the shortcut off (only with the app library on, where one press adds it back);
+     * Remove from Home takes the shortcut off. Restore it from the Hidden apps menu or the app library.
      * App info opens the TV's page for the app, which is what holding OK used to do.
      */
     // ---- hold OK ---------------------------------------------------------------------------------
@@ -3982,10 +4042,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             pickUp(at);
             Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
         });
-        if (appLibraryEnabled) addSettingsMenuRow(rows, popup, R.string.library_remove_shortcut, () -> {
-            if (LibraryApps.save(this, pkg, false)) reloadApps(false);
-            else Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show();
-        });
+        addSettingsMenuRow(rows, popup, R.string.library_remove_shortcut, () -> setAppOnHome(pkg, false));
         // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
         Intent info = SystemSettings.appInfo(this, pkg);
         if (info != null) addSettingsMenuRow(rows, popup, R.string.library_app_info, () -> open(info));

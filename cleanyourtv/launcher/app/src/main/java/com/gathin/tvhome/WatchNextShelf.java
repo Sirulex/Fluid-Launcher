@@ -14,6 +14,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,6 +48,8 @@ final class WatchNextShelf {
     private static final String ENABLED = "enabled";
     private static final int MAX_CARDS = 4;
     private static final int CARD_GAP_DP = 10;
+    private static final int SIDE_ROOM_DP = 10;
+    private static final int FOCUS_ROOM_DP = 4;
     private static final int MAX_ART_HEIGHT_DP = 168;
     private static final int MIN_ART_HEIGHT_DP = 50;
     private static final int TITLE_HEIGHT_DP = 42;
@@ -99,10 +102,12 @@ final class WatchNextShelf {
         shelf.setId(R.id.watchNextShelf);
         shelf.setOrientation(LinearLayout.VERTICAL);
         shelf.setClipChildren(false);
+        shelf.setClipToPadding(false);
+        // The host clips this shelf to its bounds. Keep space for the first, last and lower edges
+        // to zoom inside the shelf, rather than outside it in a layout margin.
+        shelf.setPadding(dp(SIDE_ROOM_DP), 0, dp(SIDE_ROOM_DP), dp(FOCUS_ROOM_DP));
         shelf.setVisibility(View.GONE);
         FrameLayout.LayoutParams placement = new FrameLayout.LayoutParams(-1, 0);
-        placement.setMarginStart(dp(10));
-        placement.setMarginEnd(dp(10));
         host.addView(shelf, placement);
 
         title = new TextView(activity);
@@ -245,13 +250,15 @@ final class WatchNextShelf {
     }
 
     private static float aspect(int declared, Bitmap art) {
+        // Fit the painted pixels, including when a provider's advertised ratio differs from its bitmap.
+        if (art != null) return Math.max(0.5f, Math.min(3f, art.getWidth() / (float) art.getHeight()));
         return switch (declared) {
             case ASPECT_RATIO_16_9 -> 16f / 9;
             case ASPECT_RATIO_3_2 -> 3f / 2;
             case ASPECT_RATIO_4_3 -> 4f / 3;
             case ASPECT_RATIO_1_1 -> 1f;
             case ASPECT_RATIO_2_3 -> 2f / 3;
-            default -> art == null ? 16f / 9 : Math.max(0.5f, Math.min(3f, art.getWidth() / (float) art.getHeight()));
+            default -> 16f / 9;
         };
     }
 
@@ -300,8 +307,13 @@ final class WatchNextShelf {
         tile.setTag(card);
         tile.setBackground(rounded(Color.TRANSPARENT));
         tile.setClipToOutline(true);
-        tile.setForeground(rounded(0x38ffffff));
-        tile.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        StateListDrawable rim = new StateListDrawable();
+        rim.addState(new int[] { android.R.attr.state_focused }, rounded(Color.TRANSPARENT));
+        rim.addState(new int[0], rounded(0x38ffffff));
+        tile.setForeground(rim);
+        // The layout already matches the bitmap's ratio. Filling the last rounded pixel avoids a gap
+        // between the image and the rim, including after the tile is scaled around its center.
+        tile.setScaleType(ImageView.ScaleType.CENTER_CROP);
         if (card.art != null) {
             tile.setImageBitmap(card.art);
         } else {
@@ -341,14 +353,15 @@ final class WatchNextShelf {
         if (count == 0) return;
         float totalAspect = 0f;
         for (int i = 0; i < count; i++) totalAspect += ((Card) cards.getChildAt(i).getTag()).aspect;
-        int space = width - dp(10) * 2 - dp(CARD_GAP_DP) * (count - 1);
+        int space = width - dp(SIDE_ROOM_DP) * 2 - dp(CARD_GAP_DP) * (count - 1);
         int titleHeight = dp(TITLE_HEIGHT_DP);
+        int focusRoom = dp(FOCUS_ROOM_DP);
         int centerRoom = bottom - 2 * titleHeight;
         int minHeight = dp(MIN_ART_HEIGHT_DP);
-        int verticalLimit = centerRoom >= minHeight ? centerRoom : bottom - titleHeight;
+        int verticalLimit = centerRoom >= minHeight ? centerRoom : bottom - titleHeight - focusRoom;
         int artHeight = Math.min(dp(MAX_ART_HEIGHT_DP), Math.min(verticalLimit, (int) (space / totalAspect)));
         if (artHeight < minHeight) return;
-        shelfHeight = titleHeight + artHeight;
+        shelfHeight = titleHeight + artHeight + focusRoom;
         for (int i = 0; i < count; i++) {
             View tile = cards.getChildAt(i);
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) tile.getLayoutParams();
@@ -365,7 +378,7 @@ final class WatchNextShelf {
         boolean visible = atDock && shelfHeight > 0;
         if (!visible && cards.hasFocus()) focusDock.run();
         // Keep the images centered in the open space. The title occupies the margin above them.
-        int top = Math.max(0, (bottom - shelfHeight - dp(TITLE_HEIGHT_DP)) / 2);
+        int top = Math.max(0, (bottom - shelfHeight - dp(TITLE_HEIGHT_DP) + dp(FOCUS_ROOM_DP)) / 2);
         FrameLayout.LayoutParams placement = (FrameLayout.LayoutParams) shelf.getLayoutParams();
         if (placement.topMargin != top) {
             placement.topMargin = top;

@@ -7,8 +7,8 @@ and preview channels. They live in the TV provider, behind `TvContract.WatchNext
 In this build, hold OK on the Settings gear and choose **Show Continue Watching**. Allow TV listings
 access when asked. With the dock visible, the newest published cards sit between the header and the dock.
 Press Up from the dock to reach them, and OK to open a title in the app that published it, including
-Plezy. The cards use on-device artwork in the provider's aspect ratio, with the publishing app's icon
-as a fallback. The selected card's title appears above the row. Choose **Hide Continue Watching**
+Plezy. The cards match the on-device artwork's aspect ratio, with the publishing app's icon as a
+fallback. The selected card's title appears above the row. Choose **Hide Continue Watching**
 from the same menu to hide the row.
 
 - **Permission:** `android.permission.READ_TV_LISTINGS`, a runtime permission. Request it with

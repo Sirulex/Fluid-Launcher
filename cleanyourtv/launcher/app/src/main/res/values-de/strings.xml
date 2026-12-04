@@ -95,6 +95,12 @@
     <string name="library_on_home">Auf dem Startbildschirm</string>
     <string name="library_add_home">Zum Startbildschirm</string>
     <string name="library_remove_shortcut">Vom Startbildschirm entfernen</string>
+    <string name="hidden_apps">Ausgeblendete Apps</string>
+    <string name="hidden_apps_empty">Keine Apps ausgeblendet</string>
+    <string name="hidden_app_restore">%1$s wieder einblenden</string>
+    <string name="focus_lighting">Fokusbeleuchtung</string>
+    <string name="focus_lighting_soft">Dezent</string>
+    <string name="focus_lighting_standard">Standard</string>
     <string name="library_open">Öffnen</string>
     <string name="library_app_info">App-Info</string>
     <string name="library_save_failed">Verknüpfung konnte nicht gespeichert werden</string>

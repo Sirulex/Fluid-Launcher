@@ -118,6 +118,12 @@
     <string name="library_on_home">On Home</string>
     <string name="library_add_home">Add to Home</string>
     <string name="library_remove_shortcut">Remove from Home</string>
+    <string name="hidden_apps">Hidden apps</string>
+    <string name="hidden_apps_empty">No apps hidden from Home</string>
+    <string name="hidden_app_restore">Restore %1$s</string>
+    <string name="focus_lighting">Focus lighting</string>
+    <string name="focus_lighting_soft">Soft</string>
+    <string name="focus_lighting_standard">Standard</string>
     <string name="library_open">Open</string>
     <string name="library_app_info">App info</string>
     <string name="library_save_failed">Could not save the shortcut</string>

@@ -57,6 +57,8 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
   TCL/FFALCON and Fire OS are in `settings_fallback_components` - because that app holds pages
   Android's has no row for, such as Xiaomi's Account & Security with the ADB switch.
 - **Module cards**, with `module_cards`.
+- **Hidden apps** restores app tiles you removed from Home.
+- **Focus lighting** switches between the default soft highlight and the standard brightness.
 - **Edit dock**, with `dock_row`.
 - **Reorder apps**: OK picks an app up, the arrows move it, Back places it, and Back again finishes.
   With `tile_menu` (on by default since 3.3), holding OK on a tile offers **Move**, which picks that app up straight away.
@@ -65,8 +67,8 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
 
 **The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile - or pressing the
 remote's Menu key - opens a small menu: **Add to dock** on a tile outside the dock, **Replace with
-another app** on one already in it (both with `dock_row`), then **Move**, **Remove from Home** (with the
-app library) and **App info** where the firmware has that page. Add to dock asks for a dock place and
+another app** on one already in it (both with `dock_row`), then **Move**, **Remove from Home**
+and **App info** where the firmware has that page. Add to dock asks for a dock place and
 swaps the app into it; Replace asks for the app instead, and the two swap places. Back goes a step back,
 and from the first step it leaves the menu. An empty dock place has no menu.
 
