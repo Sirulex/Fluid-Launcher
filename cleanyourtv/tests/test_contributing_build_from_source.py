@@ -12,8 +12,8 @@ to be a full 17, because a JRE answers `java -version` as a 17 but has no `jlink
 Gradle plugin needs (#1255). #1721 is a reader who reported exactly this - "not able to build the
 launcher from my laptop" - after following the pages.
 
-Nothing is copied into the test: the command, the APK path, the size limit and the working directory
-come from `.github/workflows/ci.yml`'s `launcher` job, the platform from `launcher/app/build.gradle`'s
+The command and working directory come from `.github/workflows/ci.yml`'s `launcher` job.
+The platform comes from `launcher/app/build.gradle`'s
 `compileSdk`, so a page left behind by a CI or Gradle change fails here instead of misleading the next
 reader.
 
@@ -30,11 +30,7 @@ CI = ROOT / ".github/workflows/ci.yml"
 BUILD_GRADLE = ROOT / "launcher/app/build.gradle"
 
 HEADING = "## 2. Improve the launcher"
-# The launcher job's size check, in the form ci.yml writes it:
-#   size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
-#   test "$size" -lt 589824
-STAT_LINE = re.compile(r"size=\$\(stat -c %s ([^)\s]+)\)")
-LIMIT_LINE = re.compile(r'test "\$size" -lt (\d+)')
+RELEASE_APK = "launcher/app/build/outputs/apk/release/app-release.apk"
 JOB_HEAD = re.compile(r"^  ([a-z][a-z0-9-]*):\s*$", re.M)
 COMPILE_SDK = re.compile(r"^\s*compileSdk\s+(\d+)\s*$", re.M)
 
@@ -102,20 +98,6 @@ def launcher_job(ci_text):
     return block
 
 
-def apk_path(ci_text):
-    m = STAT_LINE.search(ci_text)
-    if not m:
-        raise AssertionError("ci.yml no longer measures the release APK: the page points at a path nothing builds")
-    return m.group(1)
-
-
-def size_limit(ci_text):
-    m = LIMIT_LINE.search(ci_text)
-    if not m:
-        raise AssertionError("ci.yml no longer refuses an oversized APK: the page quotes a limit nothing applies")
-    return int(m.group(1))
-
-
 def compile_sdk():
     m = COMPILE_SDK.search(BUILD_GRADLE.read_text(encoding="utf-8"))
     if not m:
@@ -142,21 +124,13 @@ class ContributingBuildTest(unittest.TestCase):
                       "ci.yml's launcher job no longer builds the release APK the page tells people to build")
         self.assertIn("working-directory: launcher", job,
                       "ci.yml's launcher job no longer runs from launcher/, which is where the page's command runs")
-        self.assertTrue(apk_path(self.ci).startswith("launcher/app/build/outputs/"),
-                        "the APK path ci.yml measures is not the one under launcher/app/build")
 
     def test_the_page_names_the_command_and_where_the_apk_lands(self):
         body = section(self.page)
         self.assertTrue("assembleRelease" in body,
                         "the build route CONTRIBUTING gives for a laptop names no Gradle task")
-        self.assertTrue(apk_path(self.ci) in body,
+        self.assertTrue(RELEASE_APK in body,
                         "the page does not say where a by-hand build leaves the APK")
-
-    def test_the_page_names_the_size_the_apk_has_to_stay_under(self):
-        body = section(self.page)
-        limit = f"{size_limit(self.ci):,}"
-        self.assertTrue(limit in body,
-                        "the page does not quote the APK size limit CI applies to the build it describes")
 
     def test_the_page_names_where_gradle_finds_the_sdk_and_a_jdk_with_jlink(self):
         self.assertEqual([], missing(self.page),

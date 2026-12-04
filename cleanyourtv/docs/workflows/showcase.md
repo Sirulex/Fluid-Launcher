@@ -19,15 +19,8 @@
    TV or platform, and the author link last - so a row pasted in with three cells stops the suite as well.
    A fork goes under the one of Forks' four `###` groups that fits best (Looks and restyles, Added
    features, Made for one TV or brand, Ports to older Android), at the end of that group's table.
-2. Bump the count by one everywhere it is stated: `SHOWCASE.md` opens with an `N projects so far.` line,
-   and the "Built something on top?" row carries the same number on eight translated front pages -
-   `README.md` ("... projects already live") and `README.pt-BR.md` ("que já reúne ... projetos") spell it
-   in words, while `README.de.md`, `README.nl.md`, `README.uk.md`, `README.uz.md`, `README.fr.md`,
-   `README.es.md` and `README.el.md` write it in digits, the shape a German compound or an Uzbek classified numeral cannot be
-   read out of. `tests/test_showcase_project_count.py` counts the rows and reads every page in its
-   `COUNT_PAGES` table with the parser or the digits reader that page needs, and refuses a row that leaves
-   any of them behind: the pages named here are the ones that carry the number today, and that table is the
-   list a bump has to cover - a translation that starts stating the count joins it, and this step with it.
+2. Update the “N projects so far.” line in `SHOWCASE.md` and the “Built something on top?” row in
+   `GUIDE.md`. `tests/test_showcase_project_count.py` compares both counts with the project rows.
 3. Keep each cell to one line: what it is, what it was built and tested on, and the author. A project that
    borrows a name - another company's product or TV brand, or this repo's own - says it is unofficial in
    its "what it is" cell: "Unofficial, fan-made tvOS-style fork (not affiliated with Apple)". A reader has
@@ -50,7 +43,7 @@
    link at that commit rather than at the branch, so the row keeps working after the project moves.
 
 Then run the tests with the checkout's venv: `tools/venv/bin/python -m unittest discover -s tests -v`.
-[`README.md`'s by-hand block](../../README.md) builds it, and it is where `tools/requirements.txt` puts the
+[the guide's build instructions](../../GUIDE.md) builds it, and it is where `tools/requirements.txt` puts the
 `adb_shell` the suite imports - under the system `python3` those checks skip and the run still says OK. The
 picture, card and wallpaper checks need Pillow as well: `tools/requirements-perf.txt` adds it, and without it
 they are reported as skips, not failures.

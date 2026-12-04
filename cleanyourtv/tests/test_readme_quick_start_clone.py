@@ -39,8 +39,8 @@ STEP_TWO = re.compile(r"^\**\s*2\.")
 
 
 def pages():
-    """The English README and every translation beside it."""
-    return [ROOT / "README.md"] + sorted(ROOT.glob("README.*.md"))
+    """The English CleanYourTV guide."""
+    return [ROOT / "GUIDE.md"]
 
 
 def rows(text):
@@ -110,7 +110,7 @@ class TheCloneStep(unittest.TestCase):
 
     def test_all_readmes_are_read(self):
         found = pages()
-        self.assertEqual(16, len(found), f"expected README.md and fifteen translations, read {[p.name for p in found]}")
+        self.assertTrue(found[0].is_file())
         for page in found:
             self.assertGreaterEqual(len(rows(page.read_text(encoding="utf-8"))), 3,
                                     f"{page.name} parses as fewer than three table rows")

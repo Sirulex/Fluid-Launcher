@@ -80,7 +80,7 @@ def tree(tmp, lists):
     root = Path(tmp)
     (root / "examples").mkdir()
     (root / "tools").mkdir()
-    (root / "README.md").write_text(README, encoding="utf-8")
+    (root / "GUIDE.md").write_text(README, encoding="utf-8")
     (root / "examples" / "README.md").write_text(EXAMPLES, encoding="utf-8")
     (root / "tools" / "readme_stats.py").write_text(STATS, encoding="utf-8")
     for lang in ("de", "fr"):
@@ -147,7 +147,7 @@ class ThisRepositoryTest(unittest.TestCase):
         self.assertEqual(gen_tables.render(ROOT, texts=once), once)
 
     def test_the_brand_grid_counts_every_folder_once(self):
-        readme = gen_tables.render(ROOT)["README.md"]
+        readme = gen_tables.render(ROOT)["GUIDE.md"]
         block = section(readme, "tv-brands")
         top = grid(block)
         line, summary = below_grid(block)
@@ -165,7 +165,7 @@ class ThisRepositoryTest(unittest.TestCase):
                                   f"{len(names)} projector brands</summary>")
 
     def test_the_grid_is_the_thirty_brands_with_the_most_lists(self):
-        block = section(gen_tables.render(ROOT)["README.md"], "tv-brands")
+        block = section(gen_tables.render(ROOT)["GUIDE.md"], "tv-brands")
         self.assertEqual(block[:2], GRID_HEAD)
         rows = [r for r in block if r.startswith("| [")]
         self.assertEqual(len(rows), 5, "30 brands in 6 columns make 5 rows")
@@ -179,23 +179,14 @@ class ThisRepositoryTest(unittest.TestCase):
         for brand, query, _ in top:
             self.assertEqual(query, gen_tables.quote(brand, safe=""))
 
-    def test_the_readme_has_no_table_and_the_translation_keeps_its_block(self):
+    def test_the_guide_has_no_duplicate_tv_table(self):
         texts = gen_tables.render(ROOT)
-        self.assertFalse(gen_tables.has_markers(texts["README.md"], "tv-table"))
-        self.assertIn("README.nl.md", texts)
-        self.assertEqual(section(texts["README.nl.md"], "tv-brands"), section(texts["README.md"], "tv-brands"))
-
-    def test_both_tables_are_in_the_same_alphabetical_order(self):
-        texts = gen_tables.render(ROOT)
-        readme = [r.split(" | ")[0][2:] for r in section(texts["README.nl.md"], "tv-table")[2:]]
-        examples = [r.split(" | ")[1] for r in section(texts["examples/README.md"], "tv-table")[2:]]
-        self.assertEqual(readme, examples)
-        self.assertEqual(readme, sorted(readme, key=str.casefold))
+        self.assertFalse(gen_tables.has_markers(texts["GUIDE.md"], "tv-table"))
 
     @unittest.skipUnless(os.environ.get("CLEANYOURTV_STRICT"), "tables are generated on merge; strict on main only")
     def test_the_committed_tables_are_sorted(self):
         # What main shows a reader, not only what the script would write.
-        for path, header, cell in (("README.nl.md", "| TV | OS |", 1), ("examples/README.md", "| Folder |", 2)):
+        for path, header, cell in (("examples/README.md", "| Folder |", 2),):
             with self.subTest(path=path):
                 lines = (ROOT / path).read_text(encoding="utf-8").split("\n")
                 start = next(i for i, l in enumerate(lines) if l.startswith(header))
@@ -207,12 +198,11 @@ class ThisRepositoryTest(unittest.TestCase):
                 self.assertGreaterEqual(len(rows), 200)
                 self.assertEqual(rows, sorted(rows, key=str.casefold), f"{path}: rows out of order")
 
-    def test_every_folder_has_a_row_in_both_tables(self):
+    def test_every_folder_has_a_row_in_the_table(self):
         texts = gen_tables.render(ROOT)
         names = sorted(p.name for p in (ROOT / "examples").iterdir() if p.is_dir())
         rows = section(texts["examples/README.md"], "tv-table")[2:]
         self.assertEqual(sorted(re.match(r"\| `([^`]+)/`", r).group(1) for r in rows), names)
-        self.assertEqual(len(section(texts["README.nl.md"], "tv-table")) - 2, len(names))
 
 
 class GeneratorTest(unittest.TestCase):
@@ -226,7 +216,7 @@ class GeneratorTest(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("gen_tables.py", out)
             run(root)
-            readme = (root / "README.md").read_text(encoding="utf-8")
+            readme = (root / "GUIDE.md").read_text(encoding="utf-8")
             examples = (root / "examples/README.md").read_text(encoding="utf-8")
             self.assertEqual(section(readme, "tv-table")[2:],
                              ["| Sony B | Android TV 11 |", "| TCL A | Android TV 11 |", "| TCL C | Android TV 11 |"])
@@ -258,7 +248,7 @@ class GeneratorTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(gen_tables, "TOP", 2):
             root = tree(tmp, lists)
             run(root)
-            readme = (root / "README.md").read_text(encoding="utf-8")
+            readme = (root / "GUIDE.md").read_text(encoding="utf-8")
             # Most lists first in the grid, alphabetical within a count. Under it, in the <details>: the other
             # brands with more than one list, then single-list brands, then the projector makers. BenQ also
             # makes TVs, so it stays off the projector line.
@@ -284,21 +274,15 @@ class GeneratorTest(unittest.TestCase):
         self.assertIn("<summary>+1 projector brands</summary>", block)
         self.assertIn("XGIMI projectors", block)
 
-    def test_a_readme_without_a_table_and_a_translation_are_written(self):
+    def test_the_guide_without_a_table_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = tree(tmp, [("tcl-a", tv("TCL A", "TCL"))])
             no_table = README.replace(README[README.index("<details>"):README.index("</details>") + 10], "")
-            (root / "README.md").write_text(no_table, encoding="utf-8")
-            (root / "README.nl.md").write_text(README, encoding="utf-8")
+            (root / "GUIDE.md").write_text(no_table, encoding="utf-8")
             self.assertEqual(run(root)[0], 0)
-            readme = (root / "README.md").read_text(encoding="utf-8")
-            dutch = (root / "README.nl.md").read_text(encoding="utf-8")
+            readme = (root / "GUIDE.md").read_text(encoding="utf-8")
             self.assertNotIn("tv-table", readme)
-            self.assertEqual(section(dutch, "tv-brands"), section(readme, "tv-brands"))
-            self.assertEqual(section(dutch, "tv-table")[2:], ["| TCL A | Android TV 11 |"])
             self.assertEqual(run(root, "--check")[0], 0)
-            # Without the translation the run is the same for the other files.
-            (root / "README.nl.md").unlink()
             self.assertEqual(run(root, "--check")[0], 0)
 
     def test_rows_sort_by_tv_in_both_tables_and_readme_os_applies(self):
@@ -307,7 +291,7 @@ class GeneratorTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = tree(tmp, lists)
             run(root)
-            readme = (root / "README.md").read_text(encoding="utf-8")
+            readme = (root / "GUIDE.md").read_text(encoding="utf-8")
             examples = (root / "examples/README.md").read_text(encoding="utf-8")
             # Case is ignored: "zulu" still sorts last.
             self.assertEqual([r.split(" | ")[0][2:] for r in section(readme, "tv-table")[2:]],
@@ -371,9 +355,9 @@ class GeneratorTest(unittest.TestCase):
         """
         with tempfile.TemporaryDirectory() as tmp:
             root = tree(tmp, [("x-1", tv("X\rGoogle TV", "X"))])
-            before = (root / "README.md").read_text(encoding="utf-8")
+            before = (root / "GUIDE.md").read_text(encoding="utf-8")
             self.assertEqual(run(root)[0], 2)
-            self.assertEqual((root / "README.md").read_text(encoding="utf-8"), before)
+            self.assertEqual((root / "GUIDE.md").read_text(encoding="utf-8"), before)
 
     def test_an_escaped_pipe_and_a_working_link_are_fine(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -406,7 +390,7 @@ class GeneratorTest(unittest.TestCase):
                 data[key] = f"X [note]({target})"
                 root = tree(tmp, [("x-1", data)])
                 (root / "examples" / target).write_text("Not the URL's decoded target.\n", encoding="utf-8")
-                pages = [root / "README.md", root / "examples/README.md", root / "tools/readme_stats.py"]
+                pages = [root / "GUIDE.md", root / "examples/README.md", root / "tools/readme_stats.py"]
                 before = [p.read_bytes() for p in pages]
                 code, output = run(root)
                 self.assertEqual(code, 2)
@@ -431,12 +415,12 @@ class GeneratorTest(unittest.TestCase):
         target = "HTTPS://example.invalid/Model"
         with tempfile.TemporaryDirectory() as tmp:
             root = tree(tmp, [("x-1", tv("X", "X", notes=f"[web]({target}), [note](x-1/missing.md)"))])
-            before = (root / "README.md").read_bytes()
+            before = (root / "GUIDE.md").read_bytes()
             code, output = run(root)
             self.assertEqual(code, 2)
             self.assertIn("x-1/missing.md", output)
             self.assertNotIn(target, output)
-            self.assertEqual((root / "README.md").read_bytes(), before)
+            self.assertEqual((root / "GUIDE.md").read_bytes(), before)
 
     def test_markers_must_be_there_once(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -473,7 +457,7 @@ class FontTest(unittest.TestCase):
 class AdoptTest(unittest.TestCase):
     """--adopt: an open PR from before the script carries its rows in the tables, not in a tv.json."""
 
-    PATCH = """diff --git a/README.md b/README.md
+    PATCH = """diff --git a/GUIDE.md b/GUIDE.md
 @@ -120,3 +120,4 @@
  | TCL A | Android TV 11 |
 +| TCL 55L8 (China, x32a0) | Android TV 9 (CN build) |
@@ -509,7 +493,7 @@ diff --git a/examples/README.md b/examples/README.md
             self.assertEqual(edited["brand"], "TCL")
             self.assertEqual(run(root, "--check")[0], 0)
             self.assertIn("| TCL 55L8 (China, x32a0) | Android TV 9 (CN build) |",
-                          (root / "README.md").read_text(encoding="utf-8"))
+                          (root / "GUIDE.md").read_text(encoding="utf-8"))
 
     def test_a_row_main_has_changed_since_is_not_overwritten(self):
         # The PR edits the row as it was ("ads off"); main has moved on, so taking the PR's row would undo main.

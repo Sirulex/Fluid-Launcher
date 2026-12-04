@@ -44,10 +44,9 @@ Every brand ships different bloat. If you ran the prompt (or did it by hand) on 
    in the README's brand grid; a new brand is fine) and `notes` (one line: what the list disables and
    keeps). A package that line names in backticks with `kept`, `disabled` or `refused` straight after it is a
    claim, and [`docs/workflows/tv-list.md`](docs/workflows/tv-list.md) step 4 has what the tests read it
-   against. One optional key, `readme_os`, is the OS cell of the short table in `README.nl.md` when it should
-   read shorter than `os` does in `examples/README.md`. Change nothing outside your folder: the TV table in
-   `examples/README.md`, the brand grid in the READMEs and the counts are generated from every folder's
-   `tv.json` after merging, so a PR that edits them only collides with the other open lists.
+   against. The optional `readme_os` field supports older short TV tables. The maintainer regenerates
+   the TV table in `examples/README.md`, the brand grid in
+   `GUIDE.md` and the counts from every folder's `tv.json` after merging.
 5. If your TV's Live TV app or stock launcher has a different package name, say so in the header. If an
    active line sends the stock launcher, the header also says what comes first: the new launcher installed
    and set as Home, then the list. `tools/disable.sh` keeps the package the TV answers Home with
@@ -123,9 +122,8 @@ build-tools 34.0.0; on macOS `brew install openjdk@17 android-commandlinetools` 
 
 No TV on the network, or an APK for someone else to install? Build it on its own: from `launcher/`,
 `./gradlew --no-daemon assembleRelease` leaves it at
-`launcher/app/build/outputs/apk/release/app-release.apk`, which has to stay under 589,824 B (576 KB);
-CI builds with the same command and refuses a bigger one. Gradle also has to find the SDK, and this is
-where a hand build stops: `launcher/build-and-install.sh` writes the gitignored
+`launcher/app/build/outputs/apk/release/app-release.apk`. CI runs the release build as well.
+The install script `launcher/build-and-install.sh` writes the gitignored
 `launcher/local.properties` for you, so by hand either run
 `ANDROID_HOME=~/Android/Sdk ./gradlew --no-daemon assembleRelease` or put `sdk.dir=<sdk>` in that file;
 without one or the other Gradle stops at `SDK location not found`. The JDK has to be a full 17 - a JRE

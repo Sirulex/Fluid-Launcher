@@ -9,7 +9,7 @@ The published launcher needs Android 8 (minSdk 26). This set runs the current la
 and the four changes in [`docs/devices/mtek-mk32cs1nb.md`](../../docs/devices/mtek-mk32cs1nb.md): core library
 desugaring, and guards around `getChangedPackages`, `Resources.getFont`, `Files.readAllLines` and
 `Bitmap.Config.HARDWARE`. `testReleaseUnitTest`, `lintRelease` (no NewApi errors) and `assembleRelease` pass;
-the APK is about 715 KB, over the size gate, so it stays a local build (the
+the APK is about 715 KB. This Android 7 port stays a local build (the
 [`cleanyourtv-legacy`](../../SHOWCASE.md) fork does the same for this platform).
 
 - Home, the Home key, the D-pad from every edge, Inputs to HDMI 1 and themes work.

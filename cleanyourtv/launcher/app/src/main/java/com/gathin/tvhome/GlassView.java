@@ -31,7 +31,6 @@ public class GlassView extends View {
     private boolean flat;
     private boolean halo;
     private boolean quiet;
-    private boolean softLighting;
 
     public GlassView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -44,6 +43,8 @@ public class GlassView extends View {
         quietRim.setStrokeWidth(density);
         quietRim.setColor(0x8CFFFFFF);
         glow.setStyle(Paint.Style.STROKE);
+        fill.setAlpha(110);
+        specular.setAlpha(65);
         // Cache the slab as a texture. The spring only changes translation, so the GPU can
         // move it without replaying clipPath and the glow on every frame. That path is
         // software-rendered on the MT5895 and is what makes the highlight crawl.
@@ -86,13 +87,6 @@ public class GlassView extends View {
         invalidate();
     }
 
-    void setSoftLighting(boolean enabled) {
-        softLighting = enabled;
-        fill.setAlpha(enabled ? 110 : 255);
-        specular.setAlpha(enabled ? 65 : 255);
-        invalidate();
-    }
-
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
@@ -117,7 +111,7 @@ public class GlassView extends View {
         if (!flat || halo) {
             int rings = 12;
             float step = inset / rings;
-            int alpha = glowAlpha / (softLighting ? 3 : 1);
+            int alpha = glowAlpha / 3;
             if (flat) alpha /= 2;
             glow.setStrokeWidth(step + 0.5f);
             for (int i = 0; i < rings; i++) {

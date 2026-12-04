@@ -3,7 +3,7 @@
 The line was right at 70 rows. Then four projects landed in three separate merges - the HAAM HDMI
 visibility fork, the Bluetooth pill fork and Tellyscope - and one of the three bumped the number
 (70 -> 71) while the others did not, so the page offered a reader four projects fewer than it holds.
-README.md's "Built something on top?" row spells the same number and had drifted on its own: it said
+GUIDE.md's "Built something on top?" row spells the same number and had drifted on its own: it said
 seventy while the page said 71.
 
 These tests read the number out of the page rather than copying it into the test, count the project
@@ -45,7 +45,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOWCASE = ROOT / "SHOWCASE.md"
-README = ROOT / "README.md"
+README = ROOT / "GUIDE.md"
 
 # The page held 50+ rows when this test landed. A parser that silently matches nothing (a changed
 # row layout, a reordered page) must not read as "0 == 0, all good".
@@ -181,7 +181,7 @@ def spelled_count(lines, word, reader, most=6):
 
 
 def readme_spelled(lines):
-    """README.md's "<words> projects", read with the English parser."""
+    """GUIDE.md's "<words> projects", read with the English parser."""
     return spelled_count(lines, "projects", spelled_number)
 
 
@@ -195,17 +195,7 @@ def pt_spelled(lines):
 # it, and adding a project means bumping all of them. A page that spells the number is read with its
 # language's parser; a page that writes it in digits (which is what a classifier or a compound would
 # otherwise sit in the way of) is read with digits_number().
-COUNT_PAGES = {
-    "README.md": ("projects", spelled_number),
-    "README.fr.md": ("projets", digits_number),
-    "README.pt-BR.md": ("projetos", spelled_number_pt),
-    "README.de.md": ("Projekte", digits_number),
-    "README.nl.md": ("projecten", digits_number),
-    "README.es.md": ("proyectos", digits_number),
-    "README.uk.md": ("проєктів", digits_number),
-    "README.uz.md": ("loyiha", digits_number),
-    "README.el.md": ("έργα", digits_number),
-}
+COUNT_PAGES = {"GUIDE.md": ("projects", spelled_number)}
 
 
 def audit(showcase_lines):
@@ -222,7 +212,7 @@ def audit(showcase_lines):
     if stated != counted:
         return stated, counted, (
             f"SHOWCASE.md says {stated} projects and its tables hold {counted} rows: bump the number "
-            "(and README.md's spelled one) when you add a project"
+            "(and GUIDE.md's spelled one) when you add a project"
         )
     return stated, counted, None
 
@@ -247,11 +237,7 @@ class ShowcaseProjectCount(unittest.TestCase):
 
     def test_every_page_that_states_the_count_agrees_with_the_rows(self):
         counted = len(project_rows(self.showcase))
-        self.assertGreaterEqual(
-            len(COUNT_PAGES), 7,
-            "fewer pages are read than the seven front pages that state the count: a page dropped from "
-            "COUNT_PAGES stops being judged, and its number is free to drift again",
-        )
+        self.assertIn("GUIDE.md", COUNT_PAGES)
         for page, (word, reader) in COUNT_PAGES.items():
             with self.subTest(page=page):
                 lines = (ROOT / page).read_text(encoding="utf-8").splitlines()

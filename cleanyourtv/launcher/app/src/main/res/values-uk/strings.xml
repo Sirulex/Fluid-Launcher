@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Головний екран</string>
     <string name="inputs">Джерела</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Налаштування</string>
@@ -45,11 +44,12 @@
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN вимкнено</string>
     <string name="home_settings">Головний екран за замовчуванням</string>
-    <string name="home_settings_help">Виберіть оригінальний головний екран, щоб більше не використовувати CleanYourTV як головний екран, або CleanYourTV, щоб повернутися. Оригінальний головний екран має бути увімкнений, а телевізор має показувати вибір головного екрана; якщо його було вимкнено, спершу скористайтеся скриптом відновлення.</string>
+    <string name="home_settings_help">Виберіть оригінальний головний екран, щоб більше не використовувати Fluid Launcher як головний екран, або Fluid Launcher, щоб повернутися. Оригінальний головний екран має бути увімкнений, а телевізор має показувати вибір головного екрана; якщо його було вимкнено, спершу скористайтеся скриптом відновлення.</string>
     <string name="launcher_settings">Налаштування лаунчера</string>
     <string name="native_settings">Налаштування виробника</string>
     <string name="columns_label">Застосунків у рядку</string>
     <string name="rows_below_dock_label">Рядків під доком</string>
+    <string name="rows_dock_only">Лише док</string>
     <string name="dock_opacity_label">Непрозорість панелі дока</string>
     <string name="wallpaper_label">Шпалери</string>
     <string name="wallpaper_state">Шпалери: %1$s</string>

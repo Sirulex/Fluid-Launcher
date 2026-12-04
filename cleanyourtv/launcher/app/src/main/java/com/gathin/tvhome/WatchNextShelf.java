@@ -22,6 +22,7 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -38,6 +39,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 
 /** A read-only shelf of Android TV Watch Next cards. Published links stay in the app that supplied them. */
 final class WatchNextShelf {
@@ -53,6 +55,7 @@ final class WatchNextShelf {
     private static final int MAX_ART_HEIGHT_DP = 168;
     private static final int MIN_ART_HEIGHT_DP = 50;
     private static final int TITLE_HEIGHT_DP = 42;
+    private static final int FADE_MS = 180;
     private static final String[] COLUMNS = { _ID, COLUMN_PACKAGE_NAME, COLUMN_TITLE, COLUMN_INTENT_URI,
             COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, COLUMN_WATCH_NEXT_TYPE,
             COLUMN_THUMBNAIL_URI, COLUMN_THUMBNAIL_ASPECT_RATIO, COLUMN_POSTER_ART_URI,
@@ -71,8 +74,8 @@ final class WatchNextShelf {
     private final TextView title;
     private final Runnable reposition;
     private final Runnable focusTop;
-    private final Runnable focusDock;
-    private final boolean animateFocus;
+    private final Consumer<View> focusDock;
+    private final boolean animations;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Runnable refresh = this::refresh;
@@ -88,14 +91,15 @@ final class WatchNextShelf {
     private int sizedWidth = -1;
     private int sizedBottom;
     private int shelfHeight;
+    private boolean shelfVisible;
 
-    WatchNextShelf(Activity activity, FrameLayout host, Runnable reposition, Runnable focusTop, Runnable focusDock,
-                   boolean animateFocus) {
+    WatchNextShelf(Activity activity, FrameLayout host, Runnable reposition, Runnable focusTop,
+                   Consumer<View> focusDock, boolean animations) {
         this.activity = activity;
         this.reposition = reposition;
         this.focusTop = focusTop;
         this.focusDock = focusDock;
-        this.animateFocus = animateFocus;
+        this.animations = animations;
         resolver = activity.getContentResolver();
         prefs = activity.getSharedPreferences("watch_next", Activity.MODE_PRIVATE);
         shelf = new LinearLayout(activity);
@@ -106,6 +110,7 @@ final class WatchNextShelf {
         // The host clips this shelf to its bounds. Keep space for the first, last and lower edges
         // to zoom inside the shelf, rather than outside it in a layout margin.
         shelf.setPadding(dp(SIDE_ROOM_DP), 0, dp(SIDE_ROOM_DP), dp(FOCUS_ROOM_DP));
+        shelf.setAlpha(0f);
         shelf.setVisibility(View.GONE);
         FrameLayout.LayoutParams placement = new FrameLayout.LayoutParams(-1, 0);
         host.addView(shelf, placement);
@@ -289,7 +294,7 @@ final class WatchNextShelf {
 
     private void render(List<Card> result) {
         boolean hadFocus = cards.hasFocus();
-        if (hadFocus && result.isEmpty()) focusDock.run();
+        if (hadFocus && result.isEmpty()) focusDock.accept(cards.getFocusedChild());
         cards.removeAllViews();
         title.setVisibility(View.INVISIBLE);
         for (Card card : result) addCard(card);
@@ -326,7 +331,7 @@ final class WatchNextShelf {
         }
         tile.setOnClickListener(v -> open(entry));
         tile.setOnFocusChangeListener((v, focused) -> {
-            if (animateFocus) {
+            if (animations) {
                 float scale = focused ? FOCUS_SCALE : 1f;
                 tile.animate().scaleX(scale).scaleY(scale).setDuration(focused ? 160 : 140).start();
             }
@@ -376,7 +381,7 @@ final class WatchNextShelf {
     boolean position(int width, int bottom, boolean atDock) {
         resize(width, bottom);
         boolean visible = atDock && shelfHeight > 0;
-        if (!visible && cards.hasFocus()) focusDock.run();
+        if (!visible && cards.hasFocus()) focusDock.accept(cards.getFocusedChild());
         // Keep the images centered in the open space. The title occupies the margin above them.
         int top = Math.max(0, (bottom - shelfHeight - dp(TITLE_HEIGHT_DP) + dp(FOCUS_ROOM_DP)) / 2);
         FrameLayout.LayoutParams placement = (FrameLayout.LayoutParams) shelf.getLayoutParams();
@@ -384,12 +389,32 @@ final class WatchNextShelf {
             placement.topMargin = top;
             shelf.setLayoutParams(placement);
         }
-        shelf.setVisibility(visible ? View.VISIBLE : View.GONE);
+        setShelfVisible(visible);
         return visible;
     }
 
+    private void setShelfVisible(boolean visible) {
+        if (shelfVisible == visible) return;
+        shelfVisible = visible;
+        // Keep the artwork drawn during the fade-out and take its cards out of focus search immediately.
+        shelf.setDescendantFocusability(visible ? ViewGroup.FOCUS_BEFORE_DESCENDANTS : ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        shelf.setImportantForAccessibility(visible ? View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                : View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        float alpha = visible ? 1f : 0f;
+        if (!animations) {
+            shelf.setAlpha(alpha);
+            shelf.setVisibility(visible ? View.VISIBLE : View.GONE);
+            return;
+        }
+        shelf.animate().cancel();
+        if (visible) shelf.setVisibility(View.VISIBLE);
+        shelf.animate().alpha(alpha).setDuration(FADE_MS)
+                .withEndAction(visible ? null : () -> shelf.setVisibility(View.GONE))
+                .start();
+    }
+
     boolean focusCard() {
-        if (shelf.getVisibility() != View.VISIBLE) return false;
+        if (!shelfVisible) return false;
         for (int i = 0; i < cards.getChildCount(); i++) {
             View card = cards.getChildAt(i);
             if (((Card) card.getTag()).entry.id == focusedId) return card.requestFocus();
@@ -401,7 +426,7 @@ final class WatchNextShelf {
         if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
         switch (key) {
             case KeyEvent.KEYCODE_DPAD_UP: focusTop.run(); return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN: focusDock.run(); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN: focusDock.accept(tile); return true;
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 int step = key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;

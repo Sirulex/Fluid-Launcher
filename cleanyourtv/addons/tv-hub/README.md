@@ -17,7 +17,7 @@ itself is missing from the player screenshots because the TV keeps it out of scr
 
 | | |
 | :-: | :-: |
-| <img src="docs/screenshots/guide.jpg" width="420" alt="Guide: programme grid with a now line"> | <img src="docs/screenshots/live-tv.jpg" width="420" alt="Live TV: categories and channels with now and next"> |
+| <img src="screenshot.jpg" width="420" alt="Guide: programme grid with a now line"> | <img src="docs/screenshots/live-tv.jpg" width="420" alt="Live TV: categories and channels with now and next"> |
 | Guide | Live TV |
 | <img src="docs/screenshots/home.jpg" width="420" alt="Home: recently watched and favourites"> | <img src="docs/screenshots/favorites.jpg" width="420" alt="Favorites"> |
 | Home | Favorites |

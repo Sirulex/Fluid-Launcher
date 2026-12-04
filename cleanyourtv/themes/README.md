@@ -114,8 +114,8 @@ A new key needs one there in the same pull request.
 | `input_uri_scheme` | string | Scheme an HDMI/AV row's passthrough URI is sent with instead of `content://`, with no MIME type (YaOS: `live-tv`, which its source player answers) |
 | `input_sources` | list | Vendor source numbers for the Inputs menu, `HW<n>=<number>` by the input id's last part; a mapped input opens by sending `input_action` with the number as the int extra `input`, and `HW<n>=-` leaves a port the set doesn't have out of the menu. `InputSources.mapped()` skips an entry it cannot match to an input id or cannot read a number out of - no '=', the '=' first, a `/` in the left half, a right half that is neither `-` nor a whole number, or a second entry for an input already mapped - so tools/manage.py's `set` refuses one. Xiaomi/Redmi China firmware: [redmi-mitv-mftp0](../examples/redmi-mitv-mftp0/) |
 | `columns` | 1 to 8 | Tiles per row; tiles shrink to fit from 5 up |
-| `rows_below_dock` | 0 to 3 | Grid rows left visible under the dock; tiles shrink if the dock, its title and that many rows would not fit the screen height |
-| `dock_title` | bool | The focused dock app's name in large type above the dock (`true`); `false` keeps only the glow |
+| `rows_below_dock` | -1 to 3 | `-1` shows only the dock, `0` leaves a peek at the next row, and `1` to `3` show full rows. The lower rows remain reachable with Down. |
+| `dock_title` | bool | Reserve space above the dock for cinematic details (`true`); `false` leaves more space for tiles |
 | `dock_row` | bool | The dock as its own row with a band (`true`); `false` makes the dock apps the first tiles of one plain grid |
 | `reorder_button` | bool | A reorder button in the top bar (`false` by default); reordering is always in the Settings button's long-press menu |
 | `show_network_pill` | bool | The Wi-Fi/Ethernet pill in the top bar (`true` by default); `false` hides it |
@@ -145,7 +145,7 @@ A new key needs one there in the same pull request.
 | `date_below_clock` | bool | The date (with the Shamsi and lunar lines) on its own line under the clock instead of beside it, for a top bar whose pills leave the date too little room (`false` by default) |
 | `locale` | string | The language the launcher shows itself in, as a language tag (`"vi"`, `"pt-BR"`, `"ar-EG-u-nu-latn"` for Arabic with Western digits), instead of the TV's: for firmware with no menu entry for a language the launcher speaks (a China-market Xiaomi offers Chinese and English only). Empty by default, which follows the TV |
 | `greeting_name` | string | A name after the greeting, e.g. `"Mr. Trịnh"` for GOOD MORNING, MR. TRỊNH; empty for the greeting alone |
-| `show_greeting` | bool | The greeting above the clock (`true` by default); `false` hides it |
+| `show_greeting` | bool | The greeting above the clock (`false` by default) |
 | `header_white` | bool | The date and the line between the clock and the date in the clock's full white instead of dimmed (`false` by default) |
 | `module_cards` | bool | Look for module cards and ask about them (`true`); `false` turns the feature off |
 | `reduced_motion` | bool | Calmer motion for weak GPUs: the highlight slides without bouncing and settles within 5 frames, every animation lasts 90 ms or less, names, the top shelf, the glow and the highlight appear instead of fading, and there is no tile entrance (`false` by default) |
@@ -311,13 +311,8 @@ Open a PR with a new folder here containing:
   `tests/test_theme_picture_credits.py` holds every picture the folder ships to a line there, and a
   licence the row states is read against the same file.
 
-Then add a row to the table above with the screenshot, the same way as the others, and bump the count in
-the Themes feature row of every front page that states it: `README.md` (the `N ship in themes/` sentence),
-`README.de.md`, `README.nl.md`, `README.uk.md`, `README.tr.md`, `README.pt-BR.md`, `README.he.md`, `README.uz.md`,
-`README.fr.md`, `README.es.md` and `README.el.md` (the last seven in digits), each in its own words. Those eleven pages are the ones that state
-it today rather than the rule: `tests/test_readme_theme_count.py` counts the folders here that carry a
-`config.json` and fails on a page whose number is not that count, naming the page, so its list is the one
-a page that starts stating the count joins.
+Add a row with the screenshot to the table above and bump the count in the Themes feature row
+of `GUIDE.md`. `tests/test_readme_theme_count.py` compares that count with the theme folders.
 
 The layout, the rotation and the licence a row states are read back by `tests/test_theme_row_claims.py`:
 a column count ("six columns", "six smaller tiles per row") against that theme's `columns`, a grid row

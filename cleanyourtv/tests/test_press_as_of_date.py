@@ -1,7 +1,7 @@
 """The day the story section says its press numbers were read, against the newest article they count.
 
 Every front page that carries the story paragraph closes its coverage sentence with a parenthetical that
-dates the three numbers: "(numbers as of 30 October 2026)" in README.md, "(Stand: 30. Oktober 2026)" in the
+dates the three numbers: "(numbers as of 30 October 2026)" in GUIDE.md, "(Stand: 30. Oktober 2026)" in the
 German page, "(stand 30 oktober 2026)" in the Dutch one, "(станом на 30 жовтня 2026 року)" in the Ukrainian
 one, "(rakamlar 30 Ekim 2026 itibarıyla)" in the Turkish one and "(dados de 30 de outubro de 2026)" in the
 Portuguese one. Nothing read any of them: tests/test_press_counts.py reads the three numbers and the totals
@@ -177,7 +177,7 @@ def clause_date(clause):
 def dated_pages(root=ROOT):
     """[(name, date)] for every front page whose story dates the numbers, in name order."""
     out = []
-    for path in sorted(Path(root).glob("README*.md")):
+    for path in sorted(Path(root).glob("GUIDE.md")):
         date = clause_date(date_clause(path.read_text(encoding="utf-8")))
         if date is not None:
             out.append((path.name, date))
@@ -232,8 +232,7 @@ class TreeTest(unittest.TestCase):
 
     def test_the_pages_that_date_the_numbers_today(self):
         self.assertEqual(
-            {"README.md", "README.de.md", "README.el.md", "README.es.md", "README.fr.md", "README.he.md", "README.nl.md",
-             "README.pt-BR.md", "README.tr.md", "README.uk.md", "README.uz.md"},
+            {"GUIDE.md"},
             {name for name, _ in dated_pages()},
             "the front pages that close the coverage sentence with a date; a translation that copies the "
             "clause is read without being added here, and one that stops dating its numbers is a change")
@@ -249,24 +248,6 @@ class ReaderTest(unittest.TestCase):
     """The clause is read in every language the pages write it in, and only where it dates the numbers."""
 
     STORY = "The coverage: 412 articles from 54 countries and 229 videos, all in [docs/PRESS.md](docs/PRESS.md)"
-
-    def test_each_page_s_clause_parses_to_its_own_day(self):
-        expected = {
-            "README.md": (2026, 11, 23),
-            "README.de.md": (2026, 11, 23),
-            "README.es.md": (2026, 11, 23),
-            "README.el.md": (2026, 11, 23),
-            "README.fr.md": (2026, 11, 23),
-            "README.he.md": (2026, 11, 23),
-            "README.nl.md": (2026, 11, 23),
-            "README.uk.md": (2026, 11, 23),
-            "README.tr.md": (2026, 11, 23),
-            "README.pt-BR.md": (2026, 11, 23),
-            "README.uz.md": (2026, 11, 23),
-        }
-        for name, date in expected.items():
-            text = (ROOT / name).read_text(encoding="utf-8")
-            self.assertEqual(date, clause_date(date_clause(text)), f"{name}'s dated clause")
 
     def test_a_clause_in_each_language_reads_the_same_way(self):
         for clause, date in (
@@ -302,11 +283,11 @@ class ReaderTest(unittest.TestCase):
                 "# Press\n\n412 articles.\n\n| Outlet | [Headline](https://example.com/a) | 31&nbsp;Oct |\n"
                 "\n## Videos\n\n| Channel | [Title](https://example.com/v) | 28&nbsp;Oct | Views |\n",
                 encoding="utf-8")
-            (root / "README.md").write_text(
+            (root / "GUIDE.md").write_text(
                 "# CleanYourTV\n\nThe lists now cover 450 TV models from 122 brands. The coverage: 412 articles "
                 "from 54 countries and 229 videos on YouTube and Bilibili, all in [docs/PRESS.md](docs/PRESS.md) "
                 "(numbers as of 30 October 2026).\n", encoding="utf-8")
-            self.assertEqual([("README.md", (2026, 10, 30), (10, 31))], stale_pages(root))
+            self.assertEqual([("GUIDE.md", (2026, 10, 30), (10, 31))], stale_pages(root))
 
     def test_the_same_page_a_day_later_is_not_reported(self):
         with tempfile.TemporaryDirectory() as root:
@@ -316,7 +297,7 @@ class ReaderTest(unittest.TestCase):
                 "# Press\n\n| Outlet | [Headline](https://example.com/a) | 31&nbsp;Oct |\n"
                 "\n## Videos\n\n| Channel | [Title](https://example.com/v) | 28&nbsp;Oct | Views |\n",
                 encoding="utf-8")
-            (root / "README.md").write_text(
+            (root / "GUIDE.md").write_text(
                 "# CleanYourTV\n\nThe coverage: 412 articles from 54 countries and 229 videos on YouTube and "
                 "Bilibili, all in [docs/PRESS.md](docs/PRESS.md) (numbers as of 31 October 2026).\n",
                 encoding="utf-8")

@@ -26,7 +26,7 @@ Exit codes: 0 in sync (or fixed), 1 drift, an incomplete fix, or packages a safe
 a --fix may be partial, and the next check says what is left), a run with no TV_HOST set or no ADB
 client to read the TV with, or the command line asked for something this script does not do, which
 includes naming a launcher the TV does not have: not installed, or installed with no HOME activity
-(a disabled launcher, or an app that is not one). That last one matters: README.md tells an owner to
+(a disabled launcher, or an app that is not one). That last one matters: GUIDE.md tells an owner to
 run this from a weekly job and hear about it on exit 1, so a mistyped flag must not come back as
 drift, nor a mistyped launcher as "nothing drifted" or as drift no --fix can clear. A recovery record
 --fix cannot read or update is 2 as well, with nothing changed on the TV.

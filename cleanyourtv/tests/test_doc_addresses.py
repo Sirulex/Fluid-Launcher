@@ -124,7 +124,7 @@ class ReaderTest(unittest.TestCase):
 class DocAddressesTest(unittest.TestCase):
     def test_pages_are_read(self):
         read = {path.relative_to(ROOT).as_posix() for path in pages(ROOT)}
-        for page in ("README.md", "docs/REMOTE.md", "examples/philips-google-tv-ta7/README.md",
+        for page in ("GUIDE.md", "docs/REMOTE.md", "examples/philips-google-tv-ta7/README.md",
                      "examples/skyworth-swtv-24ae-4k-nf/debloat.txt"):
             self.assertIn(page, read)
         self.assertIn(".sh", SUFFIXES, "a folder's own scripts are read too")

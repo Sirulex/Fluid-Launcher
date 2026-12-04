@@ -103,7 +103,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
 
     private static final int LAUNCHER_SETTINGS_REQUEST = 42;
-    private static final String SOFT_FOCUS_LIGHTING = "soft_focus_lighting";
     /** Sent by QuickSettingsActivity: open Launcher settings from here so Home rebuilds when they close. */
     static final String ACTION_LAUNCHER_SETTINGS = "com.gathin.tvhome.action.LAUNCHER_SETTINGS";
     /** Sent by the "library" action word of app_keys: open the App library over Home (needs app_library). */
@@ -149,8 +148,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
     private View ambient;
-    private TextView heroName;
-    /** The top shelf: heroName, plus the cinematic shelf's "Last opened" line and dock position dots. */
+    /** The cinematic shelf's "Last opened" line and dock position dots. */
     private View hero;
     private TextView heroMeta;
     private LinearLayout heroDots;
@@ -159,7 +157,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml ambient_glow, overridable by a theme. Off: the glow view is gone and no fade or colour animator
      *  is started for it, so a focus move costs nothing extra on a launcher that runs all day. */
     private boolean ambientGlow;
-    private boolean softFocusLighting;
     /** config.xml app_glow: the highlight takes the focused app's colour on every tile. */
     private boolean appGlow;
     /** config.xml glow_style: the shape setAmbient paints the glow mask in. */
@@ -182,6 +179,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml glow_snap: the glow takes a new colour in one frame instead of the dip-and-fade. */
     private boolean glowSnap;
     private boolean heroShown;
+    private String heroKey;
     private boolean animations;
     private boolean advancedEffects;
     private TextView greeting;
@@ -526,9 +524,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
-        softFocusLighting = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE)
-                .getBoolean(SOFT_FOCUS_LIGHTING, true);
-        glass.setSoftLighting(softFocusLighting);
         if (festive) glass.setAccent(festival.accentColor());
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
@@ -538,10 +533,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         glowSnap = cfg.glowSnap;
         appGlow = cfg.appGlow;
         if (!ambientGlow) ambient.setVisibility(View.GONE);
-        heroName = findViewById(R.id.heroName);
         hero = findViewById(R.id.hero);
-        // The hero is now a group (name, and the cinematic lines): without this every fade of the default
-        // shelf would render it through an offscreen buffer first, as the glow above notes.
         hero.forceHasOverlappingRendering(false);
         heroMeta = findViewById(R.id.heroMeta);
         heroDots = findViewById(R.id.heroDots);
@@ -552,9 +544,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cinematicWhiteFocus = cfg.cinematicWhiteFocus;
         heroArtAlpha = cfg.cinematicArt / 100f;
         if (cinematic) setUpCinematicShelf(cfg.cinematicScrim);
-        // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
-        // still follows the dock.
-        if (!cfg.dockTitle) hero.setVisibility(View.GONE);
+        if (!cfg.dockTitle || !cinematic) hero.setVisibility(View.GONE);
         greeting = findViewById(R.id.greeting);
         clockBlock = findViewById(R.id.leftBlock);
         clockRefresh = new ClockRefresh(clockBlock);
@@ -716,13 +706,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.setAdapter(adapter);
         if (dockRow) {
             watchNext = new WatchNextShelf(this, (FrameLayout) grid.getParent(), this::positionWatchNext,
-                    () -> firstTopButton().requestFocus(), () -> focusTile(singleRow ? lastFocused : lastFocused % COLUMNS),
+                    () -> firstTopButton().requestFocus(), this::focusDockBelow,
                     animations && !reducedMotion);
         }
 
         // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
         // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
         int rowsBelowDock = cfg.rowsBelowDock;
+        // Only dock takes back the margin that lets the next row peek into view in the 0 rows layout.
+        int bottomRoom = rowsBelowDock == Config.DOCK_ONLY && !singleRow
+                ? 0 : (int) (AppAdapter.BOTTOM_ROOM_DP * density);
         grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int h = b - t;
             // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
@@ -730,17 +723,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
             int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(tileW), density);
             int dockRow = itemH + (int) (AppAdapter.DOCK_EXTRA_DP * density);   // item height plus DockDecoration offsets
-            int gridRows = itemH * rowsBelowDock;
+            int gridRows = itemH * Math.max(0, rowsBelowDock);
             // Keep the hero below the header when the library is enabled on a short screen,
             // even when the theme requests an extra visible row below the dock.
             int shelfClearance = cfg.appLibrary ? hero.getMeasuredHeight() + (int) (40 * density) : 0;
-            int want = Math.max(shelfClearance, h - dockRow - gridRows - (int) (AppAdapter.BOTTOM_ROOM_DP * density));
+            int want = Math.max(shelfClearance, h - dockRow - gridRows - bottomRoom);
             // Where the rows cannot fit even at the smallest tile (3 rows with the title on), the title keeps its
             // room above the dock and the last rows run off the bottom instead of the title drawing over the clock.
             if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) want = Math.max(want, (int) (AppAdapter.TITLE_ROOM_DP * density));
             // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
             if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
-            // A single row never shows the names under its tiles (the title above the row names the app), so the
+            // A single row normally leaves names off under its tiles, so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
             if (grid.getPaddingTop() != want) {
@@ -882,6 +875,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!cfg.showNetworkPill) btnWifi.setVisibility(View.GONE);
         showInputsPill = cfg.showInputsPill;
         showInputsMenuRow = cfg.showInputsPill;
+        if (!showInputsPill) btnInputs.setVisibility(View.GONE);
         btnLibraryTop = findViewById(R.id.btnLibraryTop);
         btnLibraryTop.setOnClickListener(v -> {
             onLibraryRequested();
@@ -1910,14 +1904,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
             showHero(position, scroll ? r.top - dy : r.top);
         } else {
-            // Below the dock (or in a plain grid) the glow follows the tile without the big name; letting it
-            // fade out left the grid on plain black.
+            // Below the dock (or in a plain grid) the glow follows the tile.
             showGlowOnly(position);
             // Scroll just enough so the whole glass (not only the tile) is visible.
             int pad = (int) (6f * density);
             revealRect.set(0, -pad * 2, item.getWidth(), item.getHeight() + pad);
             grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
         }
+        positionWatchNext();
     }
 
     private void onWatchNextFocused(View card) {
@@ -2025,10 +2019,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     // ---- top shelf -------------------------------------------------------------------------------
 
     private void showHero(int position, float dockTopInRoot) {
-        String label = adapter.labelAt(position);
+        String key = adapter.keyAt(position);
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
-        boolean changed = !label.contentEquals(heroName.getText());
+        boolean changed = !TextUtils.equals(key, heroKey);
         if (cinematic && heroArtAlpha > 0f) showHeroArt(position);
 
         if (!animations || reducedMotion) {
@@ -2036,7 +2030,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // full-screen panel, and this switch exists for the GPUs that cannot afford it.
             hero.animate().cancel();
             ambient.animate().cancel();
-            fillHero(position, label);
+            fillHero(position);
             hero.setY(y);
             hero.setTranslationX(0f);
             hero.setAlpha(1f);
@@ -2052,7 +2046,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             stopAmbientAnimation();
             hero.animate().cancel();
             ambient.animate().cancel();
-            fillHero(position, label);
+            fillHero(position);
             hero.setY(y);
             hero.setTranslationX(0f);
             hero.animate().alpha(1f).setDuration(260).start();
@@ -2064,7 +2058,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else if (changed) {
             if (advancedEffects) hero.animate().cancel();
             hero.animate().alpha(0f).translationX(-12 * density).setDuration(120).withEndAction(() -> {
-                fillHero(position, label);
+                fillHero(position);
                 hero.setY(y);
                 hero.setTranslationX(12 * density);
                 hero.animate().alpha(1f).translationX(0f).setDuration(200).start();
@@ -2092,9 +2086,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
-    /** The shelf's text for this dock app: its name and, on the cinematic shelf, "Last opened" and the dots. */
-    private void fillHero(int position, String label) {
-        heroName.setText(label);
+    /** Refresh the cinematic shelf's app details. */
+    private void fillHero(int position) {
+        heroKey = adapter.keyAt(position);
         if (!cinematic) return;
         updateHeroMeta(position);
         updateHeroDots(position);
@@ -2103,13 +2097,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     // ---- cinematic shelf -------------------------------------------------------------------------
 
     /**
-     * The parts that never change: a larger name, the meta line and the dots, the artwork and the scrim, at
+     * The parts that never change: the meta line and dots, the artwork and the scrim, at
      * scrimPercent of its strength (cinematic_scrim). cinematic_art 0 leaves the artwork out, 0 percent the scrim.
      */
     private void setUpCinematicShelf(int scrimPercent) {
-        heroName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 68f);
-        heroName.setLetterSpacing(-0.025f);
-        heroMeta.setVisibility(View.INVISIBLE);   // keeps its height, so the name does not jump when it fills in
+        heroMeta.setVisibility(View.INVISIBLE);   // keep the dots in place when the line fills in
         heroDots.setVisibility(heroDotsShown ? View.VISIBLE : View.GONE);
         heroArt.setVisibility(heroArtAlpha > 0f ? View.VISIBLE : View.GONE);
         // One stretched bitmap: apply its alpha while drawing instead of through an offscreen buffer.
@@ -2124,7 +2116,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     /**
-     * Darkens the side the shelf's text is on and the lower part of the screen, so the name, the dock and
+     * Darkens the side the shelf's text is on and the lower part of the screen, so the dock and
      * the grid stay readable over the artwork. One small bitmap stretched over the screen, like the glow.
      */
     private Drawable scrimDrawable() {
@@ -2272,7 +2264,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             canvas.drawRect(0, 0, w, h, paint);
             glow = new BitmapDrawable(getResources(), bmp);
             glow.setGravity(Gravity.FILL);
-            glow.setAlpha(ambientLightAlpha());
+            glow.setAlpha(145);
             ambient.setBackground(glow);
         }
         // The default tint mode, SRC_IN, keeps the mask's alpha and takes the colour from the tint.
@@ -2303,7 +2295,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /**
      * Grid tiles (every tile with dock_row false): the glow behind the grid takes the focused tile's colour; the big
-     * name above the dock does not show (every grid tile has its name underneath).
+     * cinematic details above the dock stay hidden.
      */
     private void showGlowOnly(int position) {
         int color = adapter.ambientColorAt(position);
@@ -2549,15 +2541,44 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void positionWatchNext() {
         if (watchNext == null) return;
-        boolean atDock = grid.computeVerticalScrollOffset() <= Math.round(8 * density);
-        boolean showing = watchNext.position(grid.getWidth(), grid.getPaddingTop() - Math.round(12 * density), atDock);
-        if (dockTitle) hero.setVisibility(showing ? View.INVISIBLE : View.VISIBLE);
         View focused = getCurrentFocus();
+        // A lower row may already fit on screen, so focus can leave the dock without a scroll event.
+        boolean atDock = (!grid.hasFocus() || focused != null && focused.getId() == R.id.card
+                && (singleRow || lastFocused < COLUMNS))
+                && grid.computeVerticalScrollOffset() <= Math.round(8 * density);
+        boolean showing = watchNext.position(grid.getWidth(), grid.getPaddingTop() - Math.round(12 * density), atDock);
+        if (dockTitle && cinematic) hero.setVisibility(showing ? View.INVISIBLE : View.VISIBLE);
         if (showing && focused != null && focused.getId() == R.id.watchNextCard) onWatchNextFocused(focused);
     }
 
     private boolean focusWatchNext() {
         return watchNext != null && watchNext.focusCard();
+    }
+
+    private void focusDockBelow(View shelfCard) {
+        Rect bounds = tileRect;
+        bounds.set(0, 0, shelfCard.getWidth(), shelfCard.getHeight());
+        root.offsetDescendantRectToMyCoords(shelfCard, bounds);
+        int shelfCenter = bounds.centerX();
+        int target = singleRow ? lastFocused : lastFocused % COLUMNS;
+        int nearest = Integer.MAX_VALUE;
+        int dockEnd = singleRow ? adapter.appCount() : Math.min(adapter.appCount(), adapter.dockFilled());
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            View item = grid.getChildAt(i);
+            int position = grid.getChildAdapterPosition(item);
+            if (position < 0 || position >= dockEnd) continue;
+            View card = item.findViewById(R.id.card);
+            if (!card.isFocusable() || !card.getLocalVisibleRect(bounds)) continue;
+            // Compare actual layout centers so the shelf's artwork widths and dock scrolling both count.
+            bounds.set(0, 0, card.getWidth(), card.getHeight());
+            root.offsetDescendantRectToMyCoords(card, bounds);
+            int distance = Math.abs(bounds.centerX() - shelfCenter);
+            if (distance < nearest) {
+                nearest = distance;
+                target = position;
+            }
+        }
+        focusTile(target);
     }
 
     @Override
@@ -2618,6 +2639,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         libraryFocusPending = false;
         hideGlass();
         hideHero();
+        positionWatchNext();
     }
 
     /**
@@ -3864,7 +3886,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (watchNext != null) addSettingsMenuRow(rows, popup,
                 watchNext.enabled() ? R.string.watch_next_hide : R.string.watch_next_show, watchNext::toggle);
         addSettingsMenuRow(rows, popup, R.string.hidden_apps, this::showHiddenApps);
-        addSettingsMenuRow(rows, popup, R.string.focus_lighting, this::showFocusLighting);
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
@@ -3908,22 +3929,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (LibraryApps.save(this, pkg, visible)) reloadApps(true, true, false);
         else Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show();
     }
-
-    private void showFocusLighting() {
-        String[] choices = {getString(R.string.focus_lighting_soft), getString(R.string.focus_lighting_standard)};
-        new AlertDialog.Builder(this).setTitle(R.string.focus_lighting)
-                .setSingleChoiceItems(choices, softFocusLighting ? 0 : 1, (dialog, choice) -> {
-                    softFocusLighting = choice == 0;
-                    getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).edit()
-                            .putBoolean(SOFT_FOCUS_LIGHTING, softFocusLighting).apply();
-                    glass.setSoftLighting(softFocusLighting);
-                    Drawable background = ambient.getBackground();
-                    if (background != null) background.setAlpha(ambientLightAlpha());
-                    dialog.dismiss();
-                }).setNegativeButton(android.R.string.cancel, null).show();
-    }
-
-    private int ambientLightAlpha() { return softFocusLighting ? 145 : 255; }
 
     /** A tile configured with launch_actions "input:<id>" (config.xml): switch to that TV input directly,
      *  the same path the Inputs menu's own rows use, instead of opening the input's owning app normally. */

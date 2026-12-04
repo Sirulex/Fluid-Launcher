@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">בית</string>
     <string name="inputs">כניסות</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">הגדרות</string>
@@ -45,7 +44,7 @@
     <string name="vpn">VPN</string>
     <string name="vpn_off">ה־VPN כבוי</string>
     <string name="home_settings">בחירת מסך הבית כברירת מחדל</string>
-    <string name="home_settings_help">כדי להפסיק להשתמש ב־CleanYourTV כמסך הבית, יש לבחור במסך הבית המקורי. כדי לחזור, יש לבחור ב־CleanYourTV. אפליקציית מסך הבית המקורית חייבת להיות פעילה, והטלוויזיה צריכה לתמוך בבחירת מסך בית. אם האפליקציה הושבתה, יש להפעיל תחילה את סקריפט השחזור.</string>
+    <string name="home_settings_help">כדי להפסיק להשתמש ב־Fluid Launcher כמסך הבית, יש לבחור במסך הבית המקורי. כדי לחזור, יש לבחור ב־Fluid Launcher. אפליקציית מסך הבית המקורית חייבת להיות פעילה, והטלוויזיה צריכה לתמוך בבחירת מסך בית. אם האפליקציה הושבתה, יש להפעיל תחילה את סקריפט השחזור.</string>
     <string name="launcher_settings">הגדרות מסך הבית</string>
     <string name="native_settings">הגדרות היצרן</string>
     <string name="columns_label">אפליקציות בשורה</string>
@@ -99,11 +98,19 @@
     <string name="tile_move">העברה</string>
     <string name="reorder_hint">אישור מרים אפליקציה, החצים מזיזים אותה, חזרה מניחה אותה. חזרה שוב לסיום.</string>
     <string name="reorder_not_saved">לא ניתן לשמור את הסדר החדש</string>
+    <string name="watch_next_show">הצגת המשך צפייה</string>
+    <string name="watch_next_hide">הסתרת המשך צפייה</string>
+    <string name="watch_next_permission">יש לאפשר גישה לנתוני תוכניות הטלוויזיה כדי להציג את המשך הצפייה</string>
+    <string name="watch_next_empty">אין עדיין פריטים להמשך צפייה</string>
+    <string name="watch_next_open_failed">לא ניתן לפתוח את הפריט</string>
     <string name="app_library">ספריית אפליקציות</string>
     <string name="library_empty">לא נמצאו אפליקציות שניתן לפתוח</string>
     <string name="library_on_home">במסך הבית</string>
     <string name="library_add_home">הוספה למסך הבית</string>
     <string name="library_remove_shortcut">הסרה ממסך הבית</string>
+    <string name="hidden_apps">אפליקציות מוסתרות</string>
+    <string name="hidden_apps_empty">אין אפליקציות מוסתרות במסך הבית</string>
+    <string name="hidden_app_restore">הצגה מחדש של %1$s</string>
     <string name="library_open">פתיחה</string>
     <string name="library_app_info">פרטי האפליקציה</string>
     <string name="library_save_failed">לא ניתן לשמור את קיצור הדרך</string>
@@ -117,6 +124,7 @@
     </plurals>
     <string name="greeting_with_name">%1$s, %2$s</string>
     <string name="rows_below_dock_label">שורות מתחת לשורת המועדפים</string>
+    <string name="rows_dock_only">רק שורת המועדפים</string>
     <string name="wallpaper_label">טפט</string>
     <string name="wallpaper_state">טפט: %1$s</string>
     <string name="wallpaper_none">ללא</string>

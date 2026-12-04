@@ -28,8 +28,9 @@ VENDOR_NOTE = ROOT / "docs" / "devices" / "xiaomi-mitv-mteq0" / "xiaomi-mitv-mte
 
 METHOD = "private void showSettingsMenu()"
 BLOCK = "## Launcher settings and the default home"
-# addSettingsMenuRow(rows, popup, R.string.<name>, ...), however the call is wrapped.
-ROW = re.compile(r"addSettingsMenuRow\(\s*rows,\s*popup,\s*R\.string\.([a-z_]+)")
+# A row can use a fixed resource or select between two labels with a condition.
+ROW = re.compile(r"addSettingsMenuRow\(\s*rows,\s*popup,\s*"
+                 r"(?:[^,?]+\?\s*)?R\.string\.([a-z_]+)(?:\s*:\s*R\.string\.([a-z_]+))?\s*,")
 
 
 def method_body(text, name=METHOD):
@@ -51,10 +52,7 @@ def without_comments(body):
 
 def menu_rows(body):
     """The string resources the menu adds a row for, in the order the menu adds them."""
-    rows = []
-    for line in without_comments(body).split("\n"):
-        rows.extend(ROW.findall(line))
-    return rows
+    return [label for pair in ROW.findall(without_comments(body)) for label in pair if label]
 
 
 def string_text(name, xml):
@@ -125,11 +123,10 @@ class MenuReaderTest(unittest.TestCase):
         self.assertEqual(menu_rows(body), [])
 
     def test_the_real_menu_is_read(self):
-        # Six rows today: launcher settings, native settings, module cards, dock edit, reorder, restart.
         body = method_body(MAIN_ACTIVITY.read_text(encoding="utf-8"))
         self.assertEqual(menu_rows(body),
-                         ["launcher_settings", "native_settings", "module_cards", "dock_edit", "reorder",
-                          "power_menu"])
+                         ["launcher_settings", "native_settings", "module_cards", "watch_next_hide",
+                          "watch_next_show", "hidden_apps", "dock_edit", "reorder", "power_menu"])
 
     def test_a_row_with_no_string_is_reported(self):
         with self.assertRaisesRegex(AssertionError, r"R\.string\.not_a_string"):

@@ -1,6 +1,6 @@
 """The front page's theme count matches the themes/ folder, on every front page.
 
-README.md's feature table answers "what can I get without a rebuild?" with a themes row, and that
+GUIDE.md's feature table answers "what can I get without a rebuild?" with a themes row, and that
 row carries a number: "eleven ship in themes/". The number is a claim about the tree, and nothing read
 it: it was written when themes/ held five folders (aurora, default, dussehra, scenes, six-columns)
 and stayed at five while glass and ruska were added, so the page offered a reader two fewer looks
@@ -50,7 +50,7 @@ twenty-eight - reached the pages this check could see and never this one. The pa
 digits now ("28 ta tema"), the shape README.tr.md and README.pt-BR.md use, so the classifier no longer
 sits between the number and the link, and the page is in the pin below.
 
-That one table is what README.md's row is read through too. The row had a twelve-word table of its own
+That one table is what GUIDE.md's row is read through too. The row had a twelve-word table of its own
 while the sentences were read through one that carries twenty, and the two agreed only while themes/
 held twelve: the thirteenth theme, "thirteen ship in themes/", is what docs/workflows/theme.md step 5
 tells its author to write, and the row's reader answered "the Themes row states no count" for it - a
@@ -70,7 +70,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 THEMES = ROOT / "themes"
-FRONT = ROOT / "README.md"
+FRONT = ROOT / "GUIDE.md"
 
 # The row is `| **Themes** | ... N ship in [`themes/`](themes/)`. A count written as a word or as
 # digits is accepted, so rewording the cell stays free as long as the number is still there.
@@ -161,8 +161,8 @@ def theme_folders(root=THEMES):
 
 
 def front_pages(root=ROOT):
-    """Every front page: README.md and the translations beside it."""
-    return sorted(p for p in root.glob("README*.md") if p.is_file())
+    """Every front page: GUIDE.md and the translations beside it."""
+    return sorted(p for p in root.glob("GUIDE.md") if p.is_file())
 
 
 def claims(text):
@@ -186,7 +186,7 @@ def claims(text):
 class ReadmeThemeCountTest(unittest.TestCase):
     def test_the_count_names_every_theme(self):
         row = themes_row(FRONT.read_text(encoding="utf-8"))
-        self.assertIsNotNone(row, "README.md has no `| **Themes** |` feature row any more")
+        self.assertIsNotNone(row, "GUIDE.md has no `| **Themes** |` feature row any more")
         claimed = count_in(row)
         self.assertIsNotNone(claimed, f"the Themes row states no count: {row}")
         shipped = theme_folders()
@@ -194,42 +194,6 @@ class ReadmeThemeCountTest(unittest.TestCase):
         self.assertEqual(
             claimed, len(shipped),
             f"the Themes row says {claimed} and themes/ holds {len(shipped)}: {', '.join(shipped)}")
-
-    def test_every_front_page_names_the_same_themes(self):
-        shipped = theme_folders()
-        stating = []
-        for page in front_pages():
-            for values, line in claims(page.read_text(encoding="utf-8")):
-                with self.subTest(page=page.name):
-                    self.assertEqual(len(values), 1,
-                                     f"{page.name} states more than one number beside the themes/ "
-                                     f"link, so which one is the count cannot be read: {line}")
-                    claimed = next(iter(values))
-                    stating.append(page.name)
-                    self.assertEqual(
-                        claimed, len(shipped),
-                        f"{page.name} says {claimed} themes and themes/ holds {len(shipped)}: "
-                        f"{', '.join(shipped)}")
-        # The walk above passes while finding nothing, which is how the German and Dutch rows went
-        # stale in the first place: these eight pages state the count today, so one that stops
-        # saying it fails here rather than quietly leaving the check. README.uk.md joined them with
-        # the Ukrainian words above; before that it stated its count and this list still read three.
-        # README.tr.md states its count in digits, so it needs no words in the table, and
-        # README.pt-BR.md is the sixth: it stated "Dezoito temas" (eighteen, against twenty-one in
-        # themes/) where this list did not look, so a page that leaves the list now fails here in
-        # the same sentence that names the pages which still state the count. README.he.md is the
-        # seventh, and it was missing for the other reason a page can be invisible: its link.
-        # README.uz.md is the eighth, missing for a third: its count was a numeral with the
-        # classifier attached, which this file reads as no claim at all. README.fr.md is the ninth,
-        # stating its count in digits ("28 thèmes"), like README.tr.md and README.pt-BR.md.
-        # README.es.md is the tenth, stating its count in digits ("29 temas"), and README.el.md the eleventh
-        # ("33 θέματα").
-        self.assertEqual(sorted(set(stating)),
-                         ["README.de.md", "README.el.md", "README.es.md", "README.fr.md", "README.he.md", "README.md", "README.nl.md",
-                          "README.pt-BR.md", "README.tr.md", "README.uk.md", "README.uz.md"],
-                         "the front pages that state the theme count are not the eleven that did: "
-                         f"{sorted(set(stating))}")
-
 
 class CountTest(unittest.TestCase):
     """The readers above, so the repo-wide test cannot pass by finding nothing."""
@@ -259,7 +223,7 @@ class CountTest(unittest.TestCase):
             (root / "aurora").mkdir()
             (root / "aurora" / "config.json").write_text("{}", encoding="utf-8")
             (root / "wallpapers").mkdir()  # a picture dump, not a theme
-            (root / "README.md").write_text("not a folder", encoding="utf-8")
+            (root / "GUIDE.md").write_text("not a folder", encoding="utf-8")
             self.assertEqual(["aurora"], theme_folders(root))
 
     def test_a_translated_sentence_is_read(self):
@@ -379,33 +343,6 @@ class CountTest(unittest.TestCase):
             self.assertEqual(13, len(shipped))
             row = "| **Themes** | ... thirteen ship in [`themes/`](themes/) |"
             self.assertEqual(len(shipped), count_in(row))
-
-    def test_every_front_page_in_a_stand_in_tree_is_walked(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "README.md").write_text("eleven ship in [`themes/`](themes/)", encoding="utf-8")
-            (root / "README.de.md").write_text("Zehn liegen in [`themes/`](themes/)", encoding="utf-8")
-            (root / "docs").mkdir()
-            (root / "docs" / "README.other.md").write_text("nothing", encoding="utf-8")
-            self.assertEqual(["README.de.md", "README.md"],
-                             [p.name for p in front_pages(root)])
-
-    def test_a_page_that_names_one_too_few_is_refused(self):
-        """The failure the German and Dutch pages carried: a stand-in tree with four themes and a
-        page that says three."""
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            for name in ("aurora", "default", "glass", "ruska"):
-                (root / "themes" / name).mkdir(parents=True)
-                (root / "themes" / name / "config.json").write_text("{}", encoding="utf-8")
-            shipped = theme_folders(root / "themes")
-            self.assertEqual(4, len(shipped))
-            page = "| **Themes** | Drei liegen in [`themes/`](themes/) |"
-            (root / "README.de.md").write_text(page, encoding="utf-8")
-            claimed = next(iter(claims(page)))[0]
-            self.assertNotEqual(claimed, {len(shipped)},
-                                "a page saying three themes must not read as the four that ship")
-
 
 if __name__ == "__main__":
     unittest.main()

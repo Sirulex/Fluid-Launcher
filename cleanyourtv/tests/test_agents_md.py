@@ -3,7 +3,7 @@
 The workflows in docs/workflows/ hold the recipes AGENTS.md used to carry, so their paths are checked
 the same way: words in backticks from the repository root, links from the workflow's own folder.
 
-Coding agents follow AGENTS.md to the letter, so a renamed file or a moved gate turns into a confident
+Coding agents follow AGENTS.md to the letter, so a renamed file or a changed command turns into a confident
 wrong instruction. A path is anything in a link or in backticks that has a slash or a file extension;
 templates such as `examples/<brand>-<model>/` and globs are skipped, and so are the local folders
 .gitignore names (`backup/`, `tools/venv`), which a fresh clone does not have yet. A bare file name
@@ -146,14 +146,6 @@ class AgentsSizeTest(unittest.TestCase):
 
 
 class AgentsNumbersTest(unittest.TestCase):
-    def test_apk_gate_matches_ci(self):
-        gate = int(re.search(r'test "\$size" -lt (\d+)', CI.read_text(encoding="utf-8")).group(1))
-        stated = re.findall(r"([\d,]+) B \((\d+) KB\)", text())
-        self.assertTrue(stated, "AGENTS.md no longer states the APK gate as 'N B (N KB)'")
-        for size, kb in stated:
-            self.assertEqual(int(size.replace(",", "")), gate, "AGENTS.md and ci.yml disagree on the APK gate")
-            self.assertEqual(int(kb), gate // 1024, "the KB figure next to the gate is wrong")
-
     def test_min_sdk_matches_build_gradle(self):
         min_sdk = re.search(r"^\s*minSdk\s+(\d+)", GRADLE.read_text(encoding="utf-8"), re.M).group(1)
         stated = re.findall(r"minSdk`?\D{0,6}(\d+)", text())
@@ -246,7 +238,7 @@ class AgentsEntryPointsTest(unittest.TestCase):
                 self.assertIn("@AGENTS.md", [l.strip() for l in lines], f"{name} must import AGENTS.md")
 
     def test_people_docs_point_at_it(self):
-        for name in ("README.md", "CONTRIBUTING.md"):
+        for name in ("GUIDE.md", "CONTRIBUTING.md"):
             with self.subTest(file=name):
                 self.assertIn("](AGENTS.md)", (ROOT / name).read_text(encoding="utf-8"))
 

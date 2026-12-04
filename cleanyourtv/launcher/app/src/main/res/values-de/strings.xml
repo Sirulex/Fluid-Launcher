@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Home</string>
     <string name="inputs">Quellen</string>
     <string name="wifi">WLAN</string>
     <string name="settings">Einstellungen</string>
@@ -8,10 +7,11 @@
     <string name="connected">Verbunden</string>
     <string name="standby">Standby</string>
     <string name="not_connected">Kein Gerät</string>
-    <string name="live_tv">Live TV</string>
+    <string name="live_tv">Live-TV</string>
     <string name="no_inputs">Keine Quellen gefunden</string>
     <string name="more_inputs">Weitere Quellen</string>
     <string name="good_morning">Guten Morgen</string>
+    <string name="good_forenoon">Guten Tag</string>
     <string name="good_afternoon">Guten Tag</string>
     <string name="good_evening">Guten Abend</string>
     <string name="good_night">Gute Nacht</string>
@@ -31,7 +31,7 @@
     <string name="dream_name">Uhr</string>
     <string name="vpn_off">VPN aus</string>
     <string name="home_settings">Standard-Startbildschirm wählen</string>
-    <string name="home_settings_help">Wähle deinen ursprünglichen Startbildschirm, um CleanYourTV nicht mehr als Startbildschirm zu verwenden, oder CleanYourTV, um zurückzuwechseln. Der ursprüngliche Launcher muss aktiviert sein und dein TV muss eine Auswahl für den Startbildschirm anbieten; war er deaktiviert, führe zuerst das Wiederherstellungsskript aus.</string>
+    <string name="home_settings_help">Wähle deinen ursprünglichen Startbildschirm, um Fluid Launcher nicht mehr als Startbildschirm zu verwenden, oder Fluid Launcher, um zurückzuwechseln. Der ursprüngliche Launcher muss aktiviert sein und dein TV muss eine Auswahl für den Startbildschirm anbieten; war er deaktiviert, führe zuerst das Wiederherstellungsskript aus.</string>
     <string name="input_key_service_description">Öffnet die Quellenauswahl, wenn die Input-Taste der Fernbedienung gedrückt wird.</string>
     <string name="home_key_name">Home-Taste</string>
     <string name="home_key_description">Lässt die Home-Taste der Fernbedienung diesen Launcher öffnen.</string>
@@ -58,6 +58,7 @@
     <string name="native_settings">Herstellereinstellungen</string>
     <string name="columns_label">Apps pro Zeile</string>
     <string name="rows_below_dock_label">Zeilen unter dem Dock</string>
+    <string name="rows_dock_only">Nur Dock</string>
     <string name="dock_opacity_label">Deckkraft der Dock-Leiste</string>
     <string name="wallpaper_label">Hintergrundbild</string>
     <string name="wallpaper_state">Hintergrundbild: %1$s</string>
@@ -75,6 +76,7 @@
     <string name="tv_settings">TV-Systemeinstellungen</string>
     <string name="quick_picture">Bild</string>
     <string name="quick_network">Netzwerk</string>
+    <string name="quick_apps">Apps</string>
     <string name="quick_apps_hint">Wieder aktivieren</string>
     <string name="on">Ein</string>
     <string name="off">Aus</string>
@@ -90,6 +92,11 @@
     <string name="tile_move">Verschieben</string>
     <string name="reorder_hint">OK hebt eine App an, Pfeiltasten verschieben sie, Zurück legt sie ab. Nochmals Zurück zum Beenden.</string>
     <string name="reorder_not_saved">Neue Reihenfolge konnte nicht gespeichert werden</string>
+    <string name="watch_next_show">„Weiterschauen“ einblenden</string>
+    <string name="watch_next_hide">„Weiterschauen“ ausblenden</string>
+    <string name="watch_next_permission">Erlaube den Zugriff auf TV-Programmdaten, um „Weiterschauen“ einzublenden.</string>
+    <string name="watch_next_empty">In „Weiterschauen“ sind noch keine Titel verfügbar.</string>
+    <string name="watch_next_open_failed">Dieser Titel konnte nicht geöffnet werden.</string>
     <string name="app_library">App-Bibliothek</string>
     <string name="library_empty">Keine startbaren Apps gefunden</string>
     <string name="library_on_home">Auf dem Startbildschirm</string>
@@ -98,9 +105,6 @@
     <string name="hidden_apps">Ausgeblendete Apps</string>
     <string name="hidden_apps_empty">Keine Apps ausgeblendet</string>
     <string name="hidden_app_restore">%1$s wieder einblenden</string>
-    <string name="focus_lighting">Fokusbeleuchtung</string>
-    <string name="focus_lighting_soft">Dezent</string>
-    <string name="focus_lighting_standard">Standard</string>
     <string name="library_open">Öffnen</string>
     <string name="library_app_info">App-Info</string>
     <string name="library_save_failed">Verknüpfung konnte nicht gespeichert werden</string>

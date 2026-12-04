@@ -113,7 +113,7 @@
         android:visibility="gone"
         android:importantForAccessibility="no" />
 
-    <!-- Top shelf: the focused dock app's name, positioned above the dock in code. -->
+    <!-- Cinematic shelf above the dock. -->
     <LinearLayout
         android:id="@+id/hero"
         android:layout_width="wrap_content"
@@ -121,17 +121,6 @@
         android:layout_marginStart="68dp"
         android:orientation="vertical"
         android:alpha="0">
-
-        <TextView
-            android:id="@+id/heroName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="48sp"
-            android:fontFamily="@string/font_light"
-            android:letterSpacing="-0.02"
-            android:includeFontPadding="false"
-            android:singleLine="true" />
 
         <!-- Cinematic shelf only: when the app was last opened, and the dock position dots. -->
         <TextView
