@@ -55,8 +55,8 @@ Detailed instructions, boot observations, and property undo commands are documen
 
 ## The launcher's Settings pill
 
-The Settings pill sends the standard `android.settings.SETTINGS` intent. This firmware's own settings app can be
-offered beside it as **Native settings** in the launcher's menu: add
+The Settings pill sends the standard `android.settings.SETTINGS` intent. To use this firmware's own settings
+app when the standard intent has no usable handler, add
 `com.skyworth.setting/com.skyworth.setting.module.main.MainProxyActivity` to `settings_fallback_components` in
 `launcher/app/src/main/res/values/config.xml` and build. That list is read from `config.xml` only, never from a
 theme's `config.json` ([`themes/README.md`](../../themes/README.md), Keys table); on API 30 and later the package

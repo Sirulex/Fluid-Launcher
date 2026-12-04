@@ -27,7 +27,6 @@
     <string name="stats_storage">Emmagatzematge %1$s lliure</string>
     <string name="dream_name">Rellotge</string>
     <string name="launcher_settings">Configuració del llançador</string>
-    <string name="native_settings">Configuració del fabricant</string>
     <string name="columns_label">Aplicacions per fila</string>
     <string name="dock_opacity_label">Opacitat de la barra del dock</string>
     <string name="animations_state">Animacions: %1$s</string>
@@ -42,13 +41,7 @@
     <string name="on">Activat</string>
     <string name="off">Desactivat</string>
     <string name="enable">Activa</string>
-    <string name="dock_edit">Edita el dock</string>
     <string name="power_menu">Reinicia…</string>
-    <string name="dock_edit_hint">Tria la posició del dock que vols canviar i prem D\'acord. Enrere per acabar.</string>
-    <string name="dock_edit_pick_app">Ara tria l\'aplicació que hi vols posar i prem D\'acord. Enrere per triar una altra posició.</string>
-    <string name="tile_add_to_dock">Afegeix al dock</string>
-    <string name="tile_replace_in_dock">Substitueix per una altra aplicació</string>
-    <string name="dock_edit_pick_place">Tria la posició del dock per a aquesta aplicació i prem D\'acord. Enrere per cancel·lar.</string>
     <string name="reorder">Reordena les aplicacions</string>
     <string name="tile_move">Mou</string>
     <string name="reorder_hint">D\'acord agafa una aplicació, les fletxes la mouen, Enrere la deixa. Torna a prémer Enrere per acabar.</string>

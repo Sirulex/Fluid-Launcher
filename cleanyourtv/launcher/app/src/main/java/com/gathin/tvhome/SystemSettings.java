@@ -25,8 +25,7 @@ final class SystemSettings {
         Intent vendor = vendorIntent(context);
         if (vendor != null) return vendor;
         // Some firmware ships the AOSP TV settings app with no filter for the standard actions (HY300 Pro+
-        // projector, rk3566, Android 14): open its main screen directly. Not a vendor entry, so the Settings
-        // menu's "Native settings" row stays as it was.
+        // projector, rk3566, Android 14): open its main screen directly.
         Intent aosp = new Intent().setComponent(AOSP_TV_SETTINGS);
         try {
             pm.getPackageInfo(AOSP_TV_SETTINGS.getPackageName(), 0);
@@ -39,11 +38,8 @@ final class SystemSettings {
     private static final ComponentName AOSP_TV_SETTINGS =
             new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings");
 
-    /** The first vendor settings entry from settings_fallback_components whose activity is installed, or null
-     *  when none is. China-market firmware keeps pages the AOSP TV settings has no row for -
-     *  Xiaomi's Account & Security, where the ADB switch lives - in the vendor's own settings app;
-     *  MainActivity's Settings menu offers it as "Native settings" while one is installed. */
-    static Intent vendorIntent(Context context) {
+    /** First installed and exported firmware settings activity, or null. */
+    private static Intent vendorIntent(Context context) {
         PackageManager pm = context.getPackageManager();
         for (String value : context.getResources().getStringArray(R.array.settings_fallback_components)) {
             ComponentName component = ComponentName.unflattenFromString(value);

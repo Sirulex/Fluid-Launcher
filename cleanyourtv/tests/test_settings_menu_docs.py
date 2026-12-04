@@ -1,17 +1,7 @@
 """The Settings long-press menu is written down where a reader is sent for it.
 
-Clicking Settings opens the TV's own settings app. Holding OK opens a menu instead, and on a
-China-market set the row an owner needs is the one Xiaomi's own settings app carries: the ADB switch
-under Account & Security, which Android's settings app has no page for. MainActivity.showSettingsMenu()
-offers that app as "Native settings" whenever one of the packages in `settings_fallback_components` is
-installed (Xiaomi China, TCL/FFALCON, Fire OS), yet the block a reader is sent to - "Launcher
-settings and the default home", in the README then and in docs/launcher.md now - described the launcher's own settings page and not this menu at all.
-The row was written down in one device note only, and that note sent the reader to "the pull request
-that added it": merged, so there is nothing there to read, while the notes for other China sets answer
-a closed ADB port with "re-enable it in Account & Security" without saying which app that is.
-
-The row names are read out of the menu code and out of the string resources, so renaming a row moves
-the requirement with it - nothing here says what a row is called or how the sentence reads.
+Clicking Settings opens the TV's settings. Holding OK opens the launcher's menu.
+Read its row labels from the code and string resources to check the launcher guide.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
@@ -24,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 MAIN_ACTIVITY = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome" / "MainActivity.java"
 STRINGS = ROOT / "launcher" / "app" / "src" / "main" / "res" / "values" / "strings.xml"
 GUIDE = ROOT / "docs" / "launcher.md"
-VENDOR_NOTE = ROOT / "docs" / "devices" / "xiaomi-mitv-mteq0" / "xiaomi-mitv-mteq0.md"
 
 METHOD = "private void showSettingsMenu()"
 BLOCK = "## Launcher settings and the default home"
@@ -79,12 +68,6 @@ class SettingsMenuDocumentedTest(unittest.TestCase):
         self.xml = STRINGS.read_text(encoding="utf-8")
         self.block = settings_block(GUIDE.read_text(encoding="utf-8"))
 
-    def test_the_menu_still_offers_the_vendor_settings_app(self):
-        # The subject of this file: without this row there is no route to Account & Security on a set
-        # whose Settings action resolves to the Android app.
-        self.assertIn("native_settings", menu_rows(self.body),
-                      "showSettingsMenu() no longer adds a Native settings row: this page and the note are stale")
-
     def test_every_menu_row_is_named_in_the_readme_block(self):
         rows = menu_rows(self.body)
         self.assertGreaterEqual(len(rows), 4, "read no rows out of showSettingsMenu(): the reader is broken")
@@ -94,13 +77,6 @@ class SettingsMenuDocumentedTest(unittest.TestCase):
                 text = string_text(name, self.xml)
                 self.assertIn(text, self.block,
                               f"the Settings menu's {text!r} row (R.string.{name}) is not in docs/launcher.md")
-
-    def test_the_vendor_note_names_the_row_and_reads_on_its_own(self):
-        note = VENDOR_NOTE.read_text(encoding="utf-8")
-        text = string_text("native_settings", self.xml)
-        self.assertIn(text, note, f"the note no longer names the {text!r} row")
-        self.assertNotIn("pull request", note.lower(),
-                         "the note sends a reader to a pull request; say what the merged menu does instead")
 
 
 class MenuReaderTest(unittest.TestCase):
@@ -113,7 +89,7 @@ class MenuReaderTest(unittest.TestCase):
         self.assertEqual(menu_rows(body), ["module_cards"])
 
     def test_a_commented_out_row_is_not_a_row(self):
-        body = """        // addSettingsMenuRow(rows, popup, R.string.native_settings, this::openVendor);
+        body = """        // addSettingsMenuRow(rows, popup, R.string.module_cards, this::showModuleCards);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);"""
         self.assertEqual(menu_rows(body), ["reorder"])
 
@@ -125,8 +101,8 @@ class MenuReaderTest(unittest.TestCase):
     def test_the_real_menu_is_read(self):
         body = method_body(MAIN_ACTIVITY.read_text(encoding="utf-8"))
         self.assertEqual(menu_rows(body),
-                         ["launcher_settings", "native_settings", "module_cards", "watch_next_hide",
-                          "watch_next_show", "hidden_apps", "dock_edit", "reorder", "power_menu"])
+                         ["launcher_settings", "module_cards", "watch_next_hide", "watch_next_show",
+                          "hidden_apps", "reorder", "power_menu"])
 
     def test_a_row_with_no_string_is_reported(self):
         with self.assertRaisesRegex(AssertionError, r"R\.string\.not_a_string"):

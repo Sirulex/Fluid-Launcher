@@ -47,7 +47,6 @@
     <string name="home_settings">Elegir pantalla de inicio predeterminada</string>
     <string name="home_settings_help">Elige la pantalla de inicio original para dejar de usar Fluid Launcher, o elige Fluid Launcher para volver a usarlo. El launcher original debe estar activado y el televisor debe ofrecer un selector de inicio; si estaba desactivado, ejecuta primero el script de restauración.</string>
     <string name="launcher_settings">Configuración del launcher</string>
-    <string name="native_settings">Configuración del fabricante</string>
     <string name="columns_label">Aplicaciones por fila</string>
     <string name="rows_below_dock_label">Filas debajo de la barra de favoritos</string>
     <string name="rows_dock_only">Solo la barra</string>
@@ -95,12 +94,6 @@
     <string name="card_state_new">Nueva</string>
     <string name="card_state_new_key">Clave nueva</string>
     <string name="card_state_new_label">Nombre nuevo</string>
-    <string name="dock_edit">Editar la barra de favoritos</string>
-    <string name="dock_edit_hint">Elige el espacio de la barra de favoritos que quieres cambiar y presiona OK. Presiona Atrás para terminar.</string>
-    <string name="dock_edit_pick_app">Ahora elige la aplicación que quieres colocar ahí y presiona OK. Presiona Atrás para elegir otro espacio.</string>
-    <string name="tile_add_to_dock">Agregar a favoritos</string>
-    <string name="tile_replace_in_dock">Reemplazar por otra aplicación</string>
-    <string name="dock_edit_pick_place">Elige el espacio de la barra de favoritos para esta aplicación y presiona OK. Presiona Atrás para cancelar.</string>
     <string name="reorder">Reordenar aplicaciones</string>
     <string name="tile_move">Mover</string>
     <string name="reorder_hint">Presiona OK para seleccionar una aplicación, usa las flechas para moverla y presiona Atrás para colocarla. Presiona Atrás otra vez para terminar.</string>

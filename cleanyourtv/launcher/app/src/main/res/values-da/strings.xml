@@ -33,7 +33,6 @@
     <string name="vpn_off">VPN fra</string>
     <string name="home_settings">Vælg standard-startskærm</string>
     <string name="launcher_settings">Launcher-indstillinger</string>
-    <string name="native_settings">Producentindstillinger</string>
     <string name="columns_label">Apps pr. række</string>
     <string name="rows_below_dock_label">Rækker under docken</string>
     <string name="rows_dock_only">Kun docken</string>
@@ -64,10 +63,7 @@
     <string name="card_state_shown">Vist</string>
     <string name="card_state_hidden">Skjult</string>
     <string name="card_state_new">Ny</string>
-    <string name="dock_edit">Redigér dock</string>
     <string name="power_menu">Genstart…</string>
-    <string name="tile_add_to_dock">Føj til dock</string>
-    <string name="tile_replace_in_dock">Erstat med en anden app</string>
     <string name="reorder">Flyt apps</string>
     <string name="tile_move">Flyt</string>
     <string name="app_library">App-bibliotek</string>

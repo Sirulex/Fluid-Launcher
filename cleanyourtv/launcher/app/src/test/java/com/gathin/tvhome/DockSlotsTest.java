@@ -60,7 +60,7 @@ public class DockSlotsTest {
     }
 
     @Test public void anAppChosenForTheFreePlaceItAlreadySitsInJoinsTheDock() {
-        // Reorder mode shows no empty slot, so "my5" sits in the free 4th place; Add to dock chose it for that place.
+        // Reorder mode shows no empty slot, so the owner can pick up and drop "my5" in the free 4th place.
         List<String> keys = Arrays.asList("tivimate", "jellyfin", "iplayer", "my5", "vlc");
         assertEquals(4, DockSlots.dockCount(keys, 4, set("tivimate", "jellyfin", "iplayer", "my5")));
         assertEquals(0, DockSlots.empty(4, 4, 5, false));

@@ -53,24 +53,17 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
 
 - **Launcher settings**. With `launcher_settings_button` a click opens those instead, and the menu
   leaves the row out.
-- **Native settings**, where the TV ships a settings app of its own beside Android's - Xiaomi China,
-  TCL/FFALCON and Fire OS are in `settings_fallback_components` - because that app holds pages
-  Android's has no row for, such as Xiaomi's Account & Security with the ADB switch.
 - **Module cards**, with `module_cards`.
 - **Show Continue Watching** or **Hide Continue Watching** controls the [Watch Next shelf](watch-next.md).
 - **Hidden apps** restores app tiles you removed from Home.
-- **Edit dock**, with `dock_row`.
-- **Reorder apps**: OK picks an app up, the arrows move it, Back places it, and Back again finishes.
-  With `tile_menu` (on by default since 3.3), holding OK on a tile offers **Move**, which picks that app up straight away.
+- **Reorder apps** lets you move apps within, into or out of the dock. Press OK to pick up an app,
+  use the arrows to move it, and press OK or Back to place it. Press Back again to save and finish.
 - **Restart…** while `HomeKeyService` runs, which opens the system power menu (a launcher may not
   restart the TV itself).
 
-**The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile - or pressing the
-remote's Menu key - opens a small menu: **Add to dock** on a tile outside the dock, **Replace with
-another app** on one already in it (both with `dock_row`), then **Move**, **Remove from Home**
-and **App info** where the firmware has that page. Add to dock asks for a dock place and
-swaps the app into it; Replace asks for the app instead, and the two swap places. Back goes a step back,
-and from the first step it leaves the menu. An empty dock place has no menu.
+**The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile or pressing the
+remote's Menu key opens **Move**, **Remove from Home** and **App info** where the firmware has that page.
+**Move** starts reordering with the selected app already picked up. An empty dock place has no menu.
 
 The launcher's own page has these rows, top to bottom:
 
