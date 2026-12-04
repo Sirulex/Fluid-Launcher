@@ -3,14 +3,13 @@ package com.gathin.tvhome;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
 /**
- * The cinematic shelf's backdrop: an app's artwork reduced to 48×27 pixels, saturated and smoothed,
- * then stretched over the screen by its ImageView. Bilinear filtering of an image that small is a
- * blur that costs one tiny texture; a real blur would mean RenderScript or a shader pass per frame,
- * which a 1 GB TV cannot spare.
+ * Makes soft backdrops for the dock and Watch Next. The blur is baked into a 48×27 bitmap that
+ * the ImageView stretches to fit the screen.
  */
 final class HeroArt {
     static final int W = 48, H = 27;
@@ -31,6 +30,26 @@ final class HeroArt {
         d.setBounds(0, 0, big.getWidth(), big.getHeight());
         d.draw(c);
         d.setBounds(saved);
+        return soften(big, 2, true);
+    }
+
+    /** Keeps a poster's proportions and dims it so the text and tiles remain readable. */
+    static Bitmap fromPoster(Bitmap art) {
+        int width = Math.min(art.getWidth(), Math.max(1, art.getHeight() * W / H));
+        int height = Math.min(art.getHeight(), Math.max(1, art.getWidth() * H / W));
+        int left = (art.getWidth() - width) / 2;
+        int top = (art.getHeight() - height) / 2;
+        Bitmap big = Bitmap.createBitmap(W * 4, H * 4, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(big);
+        canvas.drawColor(Color.BLACK);
+        canvas.drawBitmap(art, new Rect(left, top, left + width, top + height),
+                new Rect(0, 0, big.getWidth(), big.getHeight()),
+                new Paint(Paint.FILTER_BITMAP_FLAG));
+        canvas.drawColor(0x80000000);
+        return soften(big, 3, false);
+    }
+
+    private static Bitmap soften(Bitmap big, int radius, boolean boostColor) {
         // Halve twice: each filtered halving averages 2×2 pixels, where one 4× step would skip most of them.
         Bitmap half = Bitmap.createScaledBitmap(big, W * 2, H * 2, true);
         big.recycle();
@@ -39,11 +58,11 @@ final class HeroArt {
 
         int[] px = new int[W * H];
         small.getPixels(px, 0, W, 0, 0, W, H);
-        saturate(px);
+        if (boostColor) saturate(px);
         // Three box passes approximate a gaussian, so the stretched image shows no seams between pixels.
         for (int pass = 0; pass < 3; pass++) {
-            px = boxBlur(px, W, H, 2, true);
-            px = boxBlur(px, W, H, 2, false);
+            px = boxBlur(px, W, H, radius, true);
+            px = boxBlur(px, W, H, radius, false);
         }
         Bitmap out = small.isMutable() ? small : small.copy(Bitmap.Config.ARGB_8888, true);
         if (out != small) small.recycle();

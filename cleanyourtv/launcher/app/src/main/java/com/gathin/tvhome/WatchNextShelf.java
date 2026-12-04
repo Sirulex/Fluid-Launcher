@@ -64,7 +64,7 @@ final class WatchNextShelf {
     private record Artwork(String uri, int aspect) {}
     private record Entry(long id, String pkg, String title, String link, long engagement,
                          Artwork thumbnail, Artwork poster) {}
-    private record Card(Entry entry, Bitmap art, float aspect) {}
+    private record Card(Entry entry, Bitmap art, Bitmap backdrop, float aspect) {}
 
     private final Activity activity;
     private final ContentResolver resolver;
@@ -75,6 +75,7 @@ final class WatchNextShelf {
     private final Runnable reposition;
     private final Runnable focusTop;
     private final Consumer<View> focusDock;
+    private final Consumer<Bitmap> showBackdrop;
     private final boolean animations;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -94,11 +95,12 @@ final class WatchNextShelf {
     private boolean shelfVisible;
 
     WatchNextShelf(Activity activity, FrameLayout host, Runnable reposition, Runnable focusTop,
-                   Consumer<View> focusDock, boolean animations) {
+                   Consumer<View> focusDock, Consumer<Bitmap> showBackdrop, boolean animations) {
         this.activity = activity;
         this.reposition = reposition;
         this.focusTop = focusTop;
         this.focusDock = focusDock;
+        this.showBackdrop = showBackdrop;
         this.animations = animations;
         resolver = activity.getContentResolver();
         prefs = activity.getSharedPreferences("watch_next", Activity.MODE_PRIVATE);
@@ -174,6 +176,7 @@ final class WatchNextShelf {
             cancelRefresh();
             stopObserving();
             render(Collections.emptyList());
+            showBackdrop.accept(null);
             return;
         }
         if (!observing) {
@@ -245,7 +248,8 @@ final class WatchNextShelf {
                 source = entry.poster;
                 art = artwork(entry.pkg, source.uri);
             }
-            result.add(new Card(entry, art, aspect(source.aspect, art)));
+            Bitmap backdrop = art == null ? null : HeroArt.fromPoster(art);
+            result.add(new Card(entry, art, backdrop, aspect(source.aspect, art)));
         }
         return result;
     }
@@ -339,6 +343,7 @@ final class WatchNextShelf {
                 focusedId = entry.id;
                 title.setText(entry.title);
                 title.setVisibility(View.VISIBLE);
+                showBackdrop.accept(card.backdrop);
             } else if (focusedId == entry.id) {
                 title.setVisibility(View.INVISIBLE);
             }

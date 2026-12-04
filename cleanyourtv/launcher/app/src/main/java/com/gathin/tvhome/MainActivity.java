@@ -1,7 +1,5 @@
 package com.gathin.tvhome;
 
-import android.animation.ArgbEvaluator;
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -30,6 +28,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.TransitionDrawable;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -175,7 +174,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** The focus glow's colour while the cinematic shelf tints it, 0 for plain white glass. */
     private int glassAccent;
     private int ambientColor = -1;
-    private ValueAnimator ambientAnimator;
     /** config.xml glow_snap: the glow takes a new colour in one frame instead of the dip-and-fade. */
     private boolean glowSnap;
     private boolean heroShown;
@@ -265,6 +263,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean dockRow;
     private boolean dockTitle;
     private WatchNextShelf watchNext;
+    private ImageView watchNextBackdrop;
+    private Bitmap watchNextArtwork;
     /** config single_row: every app in the dock's row, scrolling sideways, no grid below. */
     private boolean singleRow;
     /** The highlight springs past its target (config.xml, focus_overshoot); false goes straight there. */
@@ -520,6 +520,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         glass.setStyle(cfg.glassStyle);
         if (festive) glass.setAccent(festival.accentColor());
         ambient = findViewById(R.id.ambient);
+        watchNextBackdrop = findViewById(R.id.watchNextBackdrop);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
         // a fade renders it into a full-screen offscreen buffer first.
         ambient.forceHasOverlappingRendering(false);
@@ -700,7 +701,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.setAdapter(adapter);
         if (dockRow) {
             watchNext = new WatchNextShelf(this, (FrameLayout) grid.getParent(), this::positionWatchNext,
-                    () -> firstTopButton().requestFocus(), this::focusDockBelow,
+                    () -> firstTopButton().requestFocus(), this::focusDockBelow, this::setWatchNextBackdrop,
                     animations && !reducedMotion);
         }
 
@@ -1238,7 +1239,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             glass.setAlpha(0f);
             heroShown = false;
             hero.setAlpha(0f);
-            ambient.setAlpha(0f);
+            hideAmbientGlow();
             heroArt.animate().cancel();
             heroArt.setAlpha(0f);
         }
@@ -1348,7 +1349,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         root.removeCallbacks(showIdleClock);
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
-        stopAmbientAnimation();
         hero.animate().cancel();
         ambient.animate().cancel();
         heroArt.animate().cancel();
@@ -1420,7 +1420,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** Moves the shared glass to Watch Next cards or hides it when focus leaves the tiles. */
     private final ViewTreeObserver.OnGlobalFocusChangeListener glassFocusListener = (oldF, newF) -> {
         if (newF != null && newF.getId() == R.id.watchNextCard) onWatchNextFocused(newF);
-        else if (newF == null || newF.getId() != R.id.card) hideGlass();
+        else if (newF == null || newF.getId() != R.id.card) {
+            hideGlass();
+            if (newF != null && !grid.hasFocus()) hideAmbientGlow();
+        }
     };
 
     @Override
@@ -1786,6 +1789,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         moveGlass(r, scale, AppAdapter.cornerRadius(card.getWidth(), density), lifted ? 4f * density : 0f, false);
         View item = (View) card.getParent();
         if (dockRow && (singleRow || position < COLUMNS)) {
+            hideAmbientGlow();
             // Dock: park it at the bottom of the screen and show the top shelf for this app. In a single row
             // every tile is in the dock's row, which never scrolls vertically.
             int decoratedTop = item.getTop() - (int) (6 * density);
@@ -1810,6 +1814,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void onWatchNextFocused(View card) {
+        hideAmbientGlow();
         if (card.getWidth() <= 0) {
             card.post(() -> {
                 if (card.isFocused() && card.getWidth() > 0) onWatchNextFocused(card);
@@ -1823,6 +1828,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         float scale = animations && !reducedMotion ? WatchNextShelf.FOCUS_SCALE : 1f;
         hideHero();
         moveGlass(bounds, scale, WatchNextShelf.CARD_RADIUS_DP * density, 0f, true);
+    }
+
+    private void setWatchNextBackdrop(Bitmap art) {
+        if (art == watchNextArtwork) return;
+        if (art == null) {
+            watchNextBackdrop.setVisibility(View.GONE);
+            watchNextBackdrop.setImageDrawable(null);
+        } else {
+            watchNextBackdrop.setVisibility(View.VISIBLE);
+            BitmapDrawable next = new BitmapDrawable(getResources(), art);
+            if (animations && !reducedMotion) {
+                Drawable previous = watchNextArtwork == null ? new ColorDrawable(Color.TRANSPARENT)
+                        : new BitmapDrawable(getResources(), watchNextArtwork);
+                TransitionDrawable fade = new TransitionDrawable(new Drawable[] {previous, next});
+                watchNextBackdrop.setImageDrawable(fade);
+                fade.startTransition(180);
+            } else {
+                watchNextBackdrop.setImageDrawable(next);
+            }
+        }
+        watchNextArtwork = art;
     }
 
     private SpringAnimation glassSizeSpring(boolean width) {
@@ -1915,40 +1941,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void showHero(int position, float dockTopInRoot) {
         String key = adapter.keyAt(position);
-        int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
         boolean changed = !TextUtils.equals(key, heroKey);
-        if (cinematic && heroArtAlpha > 0f) showHeroArt(position);
+        if (cinematic && heroArtAlpha > 0f && watchNextArtwork == null) showHeroArt(position);
 
         if (!animations || reducedMotion) {
             // Snap the shelf instead of sliding and fading it: each of those frames repaints the
             // full-screen panel, and this switch exists for the GPUs that cannot afford it.
             hero.animate().cancel();
-            ambient.animate().cancel();
             fillHero(position);
             hero.setY(y);
             hero.setTranslationX(0f);
             hero.setAlpha(1f);
-            if (ambientGlow) {
-                setAmbient(color);
-                ambient.setAlpha(1f);
-            }
             heroShown = true;
             return;
         }
 
         if (!heroShown) {
-            stopAmbientAnimation();
             hero.animate().cancel();
-            ambient.animate().cancel();
             fillHero(position);
             hero.setY(y);
             hero.setTranslationX(0f);
             hero.animate().alpha(1f).setDuration(260).start();
-            if (ambientGlow) {
-                setAmbient(color);
-                ambient.animate().alpha(1f).setDuration(600).start();
-            }
             heroShown = true;
         } else if (changed) {
             if (advancedEffects) hero.animate().cancel();
@@ -1958,26 +1972,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 hero.setTranslationX(12 * density);
                 hero.animate().alpha(1f).translationX(0f).setDuration(200).start();
             }).start();
-            if (ambientGlow && advancedEffects) {
-                transitionAmbient(color);
-            } else if (ambientGlow && color != ambientColor && glowSnap) {
-                ambient.animate().cancel();
-                setAmbient(color);
-                ambient.setAlpha(1f);
-            } else if (ambientGlow && color != ambientColor) {
-                ambient.animate().alpha(0.35f).setDuration(200).withEndAction(() -> {
-                    setAmbient(color);
-                    ambient.animate().alpha(1f).setDuration(500).start();
-                }).start();
-            }
         } else {
             hero.setY(y);
-            // onPause cancels the fade-ins, and a second Home during one lands on the same tile, which starts none:
-            // finish them, or the shelf and the glow stay dim until focus moves to another app.
+            // Restart a fade that onPause cancelled before focus returned to the same tile.
             if (hero.getAlpha() < 1f) hero.animate().alpha(1f).setDuration(260).start();
-            if (ambientGlow && color == ambientColor && ambient.getAlpha() < 1f) {
-                ambient.animate().alpha(1f).setDuration(600).start();
-            }
         }
     }
 
@@ -2166,26 +2164,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         glow.setTint(0xFF000000 | color);
     }
 
-    private void transitionAmbient(int color) {
-        // A rapid focus change continues from the colour actually displayed on screen.
-        stopAmbientAnimation();
+    private void hideAmbientGlow() {
+        if (!ambientGlow) return;
         ambient.animate().cancel();
-        if (color == ambientColor) {
-            ambient.animate().alpha(1f).setDuration(180).start();
-            return;
-        }
-        ambient.animate().alpha(1f).setDuration(180).start();
-        ambientAnimator = ValueAnimator.ofObject(new ArgbEvaluator(), ambientColor, color);
-        ambientAnimator.setDuration(360);
-        ambientAnimator.addUpdateListener(animation -> setAmbient((int) animation.getAnimatedValue()));
-        ambientAnimator.start();
-    }
-
-    private void stopAmbientAnimation() {
-        if (ambientAnimator != null) {
-            ambientAnimator.cancel();
-            ambientAnimator = null;
-        }
+        ambient.setAlpha(0f);
     }
 
     /**
@@ -2193,8 +2175,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * cinematic details above the dock stay hidden.
      */
     private void showGlowOnly(int position) {
-        int color = adapter.ambientColorAt(position);
-        stopAmbientAnimation();
+        setWatchNextBackdrop(null);
         hero.animate().cancel();
         ambient.animate().cancel();
         hero.setAlpha(0f);
@@ -2202,6 +2183,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroArt.setAlpha(0f);
         heroShown = false;
         if (!ambientGlow) return;
+        int color = adapter.ambientColorAt(position);
         if (!animations || reducedMotion) {
             setAmbient(color);
             ambient.setAlpha(1f);
@@ -2216,7 +2198,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ambient.setAlpha(1f);
             return;
         }
-        // The same dip-and-swap as the dock's top shelf.
+        // Briefly dim the glow before swapping its colour.
         ambient.animate().alpha(0.35f).setDuration(ambient.getAlpha() > 0.35f ? 200 : 0).withEndAction(() -> {
             setAmbient(color);
             ambient.animate().alpha(1f).setDuration(500).start();
@@ -2225,18 +2207,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void hideHero() {
         if (!heroShown) return;
-        stopAmbientAnimation();
         hero.animate().cancel();
-        ambient.animate().cancel();
         heroArt.animate().cancel();
         heroShown = false;
         if (animations && !reducedMotion) {
             hero.animate().alpha(0f).setDuration(160).start();
-            if (ambientGlow) ambient.animate().alpha(0f).setDuration(300).start();
             heroArt.animate().alpha(0f).setDuration(300).start();
         } else {
             hero.setAlpha(0f);
-            ambient.setAlpha(0f);
             heroArt.setAlpha(0f);
         }
     }
@@ -2532,6 +2510,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override public void onLibraryFocused() {
         libraryFocusPending = false;
+        setWatchNextBackdrop(null);
         hideGlass();
         hideHero();
         positionWatchNext();
