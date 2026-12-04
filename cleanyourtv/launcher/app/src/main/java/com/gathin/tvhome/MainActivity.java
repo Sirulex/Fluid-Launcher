@@ -228,7 +228,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean iconOnlyVpn;
     private Drawable.ConstantState vpnPlainBackground;
     private ColorStateList vpnPlainInk;
-    private SpringAnimation springX, springY;
+    private SpringAnimation springX, springY, springWidth, springHeight;
     private float glassTargetX, glassTargetY;
     // How far the grid has scrolled the glass. springY works without it, in grid content space, so a
     // scroll moves the glass in lockstep with its tile instead of becoming a moving spring target.
@@ -243,6 +243,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     private final Rect glassCardRect = new Rect();
     private boolean glassShown;
+    private boolean glassOverWatchNext;
     private final Rect tileRect = new Rect();
     private final Rect revealRect = new Rect();
     // Static so they survive the activity being destroyed while another app is open (low-memory TVs,
@@ -261,6 +262,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean reducedMotion;
     /** config.xml dock_row: the first row is a separate dock (band, parked low, top shelf) rather than plain grid. */
     private boolean dockRow;
+    private boolean dockTitle;
+    private WatchNextShelf watchNext;
     /** config single_row: every app in the dock's row, scrolling sideways, no grid below. */
     private boolean singleRow;
     /** The highlight springs past its target (config.xml, focus_overshoot); false goes straight there. */
@@ -483,6 +486,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         advancedEffects = cfg.animations && cfg.advancedEffects;
         reducedMotion = cfg.reducedMotion;
         dockRow = cfg.dockRow;
+        dockTitle = cfg.dockTitle;
         singleRow = cfg.singleRow;
         focusOvershoot = cfg.focusOvershoot;
         festival = cfg.festival;
@@ -704,6 +708,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         Order savedOrder = Order.load(Order.file(this));
         adapter.setSavedOrder(Order.ranks(savedOrder, dockApps), Order.docked(savedOrder, dockApps));
         grid.setAdapter(adapter);
+        if (dockRow) {
+            watchNext = new WatchNextShelf(this, (FrameLayout) grid.getParent(), this::positionWatchNext,
+                    () -> firstTopButton().requestFocus(), () -> focusTile(singleRow ? lastFocused : lastFocused % COLUMNS),
+                    animations && !reducedMotion);
+        }
 
         // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
         // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
@@ -751,6 +760,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // Cold start or column count > 4: the first focus can run before the grid has its final width or
             // padding, leaving the glass at the XML design size until a key is pressed.
             grid.post(this::refitGlass);
+            grid.post(this::positionWatchNext);
         });
 
         // The wallpaper caption sits on the screen, not in the grid: fade it while the grid is scrolled away from
@@ -759,6 +769,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                positionWatchNext();
                 if (wallpaperPlayer == null) return;
                 wallpaperPlayer.scrolledAway(rv.canScrollVertically(-1)
                         && rv.computeVerticalScrollOffset() > captionScrollSlop);
@@ -769,7 +780,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                if (!glassShown) return;
+                if (!glassShown || glassOverWatchNext) return;
                 glassTargetY -= dy;
                 glassScrollShift -= dy;
                 glass.setTranslationY(glass.getTranslationY() - dy);
@@ -821,7 +832,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 v.setTranslationY(value + glassScrollShift);
             }
         });
-        for (SpringAnimation s : new SpringAnimation[]{springX, springY}) {
+        glass.setPivotX(0f);
+        glass.setPivotY(0f);
+        springWidth = glassSizeSpring(true);
+        springHeight = glassSizeSpring(false);
+        for (SpringAnimation s : new SpringAnimation[]{springX, springY, springWidth, springHeight}) {
             if (reducedMotion) {
                 Motion.reduce(s);
             } else if (!focusOvershoot) {
@@ -921,6 +936,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (focusWatchNext()) return true;
                 // Back to the dock tile Up came from, not wherever the focus finder lands.
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
@@ -1121,6 +1137,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             recreate();
             return;
         }
+        if (watchNext != null) watchNext.resume();
         restartIdleClock();
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
@@ -1324,6 +1341,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onPause() {
         super.onPause();
+        if (watchNext != null) watchNext.pause();
         resumed = false;
         inFront = false;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
@@ -1402,15 +1420,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
-    /** Hides the glass when focus leaves the tiles (added in onCreate, removed in onDestroy). */
+    /** Moves the shared glass to Watch Next cards or hides it when focus leaves the tiles. */
     private final ViewTreeObserver.OnGlobalFocusChangeListener glassFocusListener = (oldF, newF) -> {
-        boolean onTile = newF != null && newF.getId() == R.id.card;
-        if (!onTile) hideGlass();
+        if (newF != null && newF.getId() == R.id.watchNextCard) onWatchNextFocused(newF);
+        else if (newF == null || newF.getId() != R.id.card) hideGlass();
     };
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (watchNext != null) watchNext.close();
         ViewTreeObserver tree = getWindow().getDecorView().getViewTreeObserver();
         if (tree.isAlive()) tree.removeOnGlobalFocusChangeListener(glassFocusListener);
         RemoteKeys.release(this);
@@ -1855,27 +1874,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         Rect r = tileRect;
         r.set(0, 0, card.getWidth(), card.getHeight());
         root.offsetDescendantRectToMyCoords(card, r);
-        float pad = 6f * density;        // matches GlassView's glow inset
         float scale = adapter.focusScale();
-        float w = card.getWidth() * scale + 2 * pad;
-        float h = card.getHeight() * scale + 2 * pad;
-        float x = r.exactCenterX() - w / 2f;
         // advanced_effects lifts a focused grid tile by 4dp and the glass follows it; dock tiles stay put (#2135).
         boolean lifted = advancedEffects && !DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS);
-        float y = r.exactCenterY() - h / 2f - (lifted ? 4f * density : 0f);
-
-        ViewGroup.LayoutParams lp = glass.getLayoutParams();
-        if (lp.width != (int) w || lp.height != (int) h || card.getWidth() != glassCardW) {
-            lp.width = (int) w;
-            lp.height = (int) h;
-            glass.setLayoutParams(lp);
-            // GlassView draws its slab inset by pad, i.e. exactly over the zoomed tile: same corners as the tile.
-            glass.setRadius(AppAdapter.cornerRadius(card.getWidth(), density) * scale);
-        }
-        glassCardW = card.getWidth();
-        glassCardRect.set(r);
-        glassTargetX = x;
-        glassTargetY = y;
         // Cinematic shelf: the highlight glows in the dock app's colour, plain white in the grid (and on the dock with
         // cinematic_white_focus). app_glow: every tile. In a single row every tile is the dock's kind.
         boolean coloured = (appGlow || cinematic && !cinematicWhiteFocus && (singleRow || position < COLUMNS)) && !festive;
@@ -1884,23 +1885,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             glassAccent = accent;
             glass.setAccent(accent);
         }
-        if (!glassShown) {
-            springX.cancel();
-            springY.cancel();
-            glass.setTranslationX(x);
-            glass.setTranslationY(y);
-            if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
-            else glass.setAlpha(1f);
-            glassShown = true;
-        } else if (!animations) {
-            springX.cancel();
-            springY.cancel();
-            glass.setTranslationX(x);
-            glass.setTranslationY(y);
-        } else {
-            springX.animateToFinalPosition(x - glassScrollShiftX);
-            springY.animateToFinalPosition(y - glassScrollShift);
-        }
+        moveGlass(r, scale, AppAdapter.cornerRadius(card.getWidth(), density), lifted ? 4f * density : 0f, false);
         View item = (View) card.getParent();
         if (dockRow && (singleRow || position < COLUMNS)) {
             // Dock: park it at the bottom of the screen and show the top shelf for this app. In a single row
@@ -1920,8 +1905,89 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // fade out left the grid on plain black.
             showGlowOnly(position);
             // Scroll just enough so the whole glass (not only the tile) is visible.
-            revealRect.set(0, -(int) pad * 2, item.getWidth(), item.getHeight() + (int) pad);
+            int pad = (int) (6f * density);
+            revealRect.set(0, -pad * 2, item.getWidth(), item.getHeight() + pad);
             grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
+        }
+    }
+
+    private void onWatchNextFocused(View card) {
+        if (card.getWidth() <= 0) {
+            card.post(() -> {
+                if (card.isFocused() && card.getWidth() > 0) onWatchNextFocused(card);
+            });
+            return;
+        }
+        Rect bounds = tileRect;
+        bounds.set(0, 0, card.getWidth(), card.getHeight());
+        root.offsetDescendantRectToMyCoords(card, bounds);
+        if (glassShown && glassOverWatchNext && glassCardRect.equals(bounds)) return;
+        float scale = animations && !reducedMotion ? WatchNextShelf.FOCUS_SCALE : 1f;
+        hideHero();
+        moveGlass(bounds, scale, WatchNextShelf.CARD_RADIUS_DP * density, 0f, true);
+    }
+
+    private SpringAnimation glassSizeSpring(boolean width) {
+        // Animate in pixels, applying a view transform so the glass does not remeasure on each frame.
+        return new SpringAnimation(glass, new FloatPropertyCompat<View>(width ? "glassWidth" : "glassHeight") {
+            @Override public float getValue(View view) {
+                return width ? view.getLayoutParams().width * view.getScaleX()
+                        : view.getLayoutParams().height * view.getScaleY();
+            }
+
+            @Override public void setValue(View view, float value) {
+                if (width) view.setScaleX(value / view.getLayoutParams().width);
+                else view.setScaleY(value / view.getLayoutParams().height);
+            }
+        });
+    }
+
+    private void moveGlass(Rect bounds, float scale, float radius, float lift, boolean watchCard) {
+        float pad = 6f * density; // matches GlassView's inset
+        int width = (int) (bounds.width() * scale + 2 * pad);
+        int height = (int) (bounds.height() * scale + 2 * pad);
+        float x = bounds.exactCenterX() - width / 2f;
+        float y = bounds.exactCenterY() - height / 2f - lift;
+        boolean animateSize = glassShown && animations && !reducedMotion
+                && (watchCard || glassOverWatchNext || springWidth.isRunning() || springHeight.isRunning());
+        ViewGroup.LayoutParams lp = glass.getLayoutParams();
+        if (lp.width != width || lp.height != height) {
+            float previousWidth = lp.width * glass.getScaleX();
+            float previousHeight = lp.height * glass.getScaleY();
+            lp.width = width;
+            lp.height = height;
+            glass.setLayoutParams(lp);
+            if (animateSize) {
+                glass.setScaleX(previousWidth / width);
+                glass.setScaleY(previousHeight / height);
+                springWidth.animateToFinalPosition(width);
+                springHeight.animateToFinalPosition(height);
+            }
+        }
+        if (!animateSize) {
+            springWidth.cancel();
+            springHeight.cancel();
+            glass.setScaleX(1f);
+            glass.setScaleY(1f);
+        }
+        if (glassOverWatchNext != watchCard || glassCardW != bounds.width()) glass.setRadius(radius * scale);
+        glass.setQuiet(watchCard);
+        glassOverWatchNext = watchCard;
+        glassCardW = bounds.width();
+        glassCardRect.set(bounds);
+        glassTargetX = x;
+        glassTargetY = y;
+        if (!glassShown || !animations) {
+            springX.cancel();
+            springY.cancel();
+            glass.setTranslationX(x);
+            glass.setTranslationY(y);
+            if (!glassShown && animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
+            else glass.setAlpha(1f);
+            glassShown = true;
+        } else {
+            springX.animateToFinalPosition(x - glassScrollShiftX);
+            springY.animateToFinalPosition(y - glassScrollShift);
         }
     }
 
@@ -2471,6 +2537,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     // ---- navigation ------------------------------------------------------------------------------
 
+    private void positionWatchNext() {
+        if (watchNext == null) return;
+        boolean atDock = grid.computeVerticalScrollOffset() <= Math.round(8 * density);
+        boolean showing = watchNext.position(grid.getWidth(), grid.getPaddingTop() - Math.round(12 * density), atDock);
+        if (dockTitle) hero.setVisibility(showing ? View.INVISIBLE : View.VISIBLE);
+        View focused = getCurrentFocus();
+        if (showing && focused != null && focused.getId() == R.id.watchNextCard) onWatchNextFocused(focused);
+    }
+
+    private boolean focusWatchNext() {
+        return watchNext != null && watchNext.focusCard();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (watchNext != null && requestCode == WatchNextShelf.PERMISSION_REQUEST) watchNext.permissionResult();
+    }
+
     @Override
     public boolean onTileVerticalKey(int position, int keyCode) {
         int count = adapter.appCount();
@@ -2478,7 +2563,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (singleRow) {
             // One row: Up leaves for the top bar, Down has nowhere to go, and Left/Right walk the whole row,
             // stopping at its two ends (the default focus search scrolls the row to the next tile).
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return false;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return focusWatchNext();
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return true;
             boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
             int last = adapter.focusablePosition(count - 1);
@@ -2502,7 +2587,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     rtlAppGrid, keyCode == KeyEvent.KEYCODE_DPAD_LEFT);
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            if (position < COLUMNS) return false;          // dock row: let focus move to the top bar
+            if (position < COLUMNS) return focusWatchNext();
             target = position - COLUMNS;
         } else {
             int lastRowStart = ((count - 1) / COLUMNS) * COLUMNS;
@@ -3766,6 +3851,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             });
         }
         if (moduleCards) addSettingsMenuRow(rows, popup, R.string.module_cards, this::showModuleCards);
+        if (watchNext != null) addSettingsMenuRow(rows, popup,
+                watchNext.enabled() ? R.string.watch_next_hide : R.string.watch_next_show, watchNext::toggle);
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
