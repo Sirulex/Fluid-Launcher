@@ -24,7 +24,7 @@ More in [`screenshots/`](screenshots).
 
 - **Home**: full-screen artwork of the show or film you're on, with its title logo and a slow pan and zoom.
   The accent colour follows the artwork. Rows for **Continue watching** (from your **Trakt**, **Simkl**,
-  **MDBList** or **WeTrakr** account, your pick; opens the episode in **Nuvio** or **Stremio**, ready to stream) and your
+  **MDBList** or **WeTrakr** account, your pick; opens titles in **Nuvio**, **Stremio** or **Plezy**) and your
   **apps** (pin and reorder them). Clock and weather at the top.
 - **Privacy pill**: one switch for system-wide ad and tracker blocking via encrypted DNS (NextDNS if you
   have it, otherwise AdGuard DNS), with "pause for 15 minutes / 1 hour" for sites that break. With NextDNS
@@ -58,8 +58,9 @@ time. To use your own Trakt app instead, pick **Use your own Trakt app** on the 
 enter its Client ID with the remote, or set `TRAKT_CLIENT_ID` in `keys.properties` (likewise
 `SIMKL_CLIENT_ID` / `MDBLIST_CLIENT_ID` / `WETRAKR_CLIENT_ID`).
 
-Which app opens your shows is chosen once in the Veil menu (**Play shows with**: Nuvio or Stremio). Both
-open the exact episode, ready to pick a stream.
+Choose a player in the Veil menu under **Play shows with**. Nuvio and Stremio open the exact episode
+for stream selection. Plezy 2.25 or newer looks for the title in your connected Plex, Jellyfin or Emby
+libraries. Movies play directly, and Plezy uses its own watch progress to choose the next episode of a show.
 
 ## Permissions, and why
 

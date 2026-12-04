@@ -242,12 +242,14 @@ private fun VeilPanel(state: LauncherState, firstItem: FocusRequester) {
         // Which app OK on a Continue Watching card opens (chosen once, remembered)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionLabel("PLAY SHOWS WITH")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LauncherState.Player.entries.forEach { p ->
-                    ModeChip(
-                        if (state.isInstalled(p)) p.title else "${p.title} (not installed)",
-                        VeilIcons.Play, state.player == p, Modifier.weight(1f),
-                    ) { state.choosePlayer(p) }
+            LauncherState.Player.entries.chunked(2).forEach { players ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    players.forEach { p ->
+                        ModeChip(
+                            if (state.isInstalled(p)) p.title else "${p.title} (not installed)",
+                            VeilIcons.Play, state.player == p, Modifier.weight(1f),
+                        ) { state.choosePlayer(p) }
+                    }
                 }
             }
         }
@@ -409,7 +411,7 @@ private fun MenuButton(
     }
 }
 
-/** One option of a two-way switch: selected = accent outline + check. */
+/** One option in a group: selected = accent outline + check. */
 @Composable
 private fun ModeChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Surface(

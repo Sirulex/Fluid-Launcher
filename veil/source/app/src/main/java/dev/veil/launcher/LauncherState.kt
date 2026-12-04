@@ -27,6 +27,7 @@ import dev.veil.launcher.data.Tmdb
 import dev.veil.launcher.data.Trakt
 import dev.veil.launcher.data.VeilCache
 import dev.veil.launcher.data.WatchItem
+import dev.veil.launcher.data.plezyPlaybackUrl
 import dev.veil.launcher.ui.ThemeState
 import dev.veil.launcher.ui.VeilThemeSpec
 import kotlinx.coroutines.CoroutineScope
@@ -714,10 +715,11 @@ class LauncherState(private val context: Context, private val scope: CoroutineSc
 
     // ---- Which app plays Continue Watching (chosen once in the Veil menu) ----
 
-    /** Apps that can open the exact episode/movie from an IMDb id. */
+    /** Apps that can play a Continue Watching title. */
     enum class Player(val id: String, val title: String, val pkg: String) {
         NUVIO("nuvio", "Nuvio", NUVIO_PKG),
         STREMIO("stremio", "Stremio", STREMIO_PKG),
+        PLEZY("plezy", "Plezy", PLEZY_PKG),
     }
 
     var player by mutableStateOf(Player.entries.firstOrNull { it.id == prefs.getString("player", null) } ?: Player.NUVIO)
@@ -736,9 +738,25 @@ class LauncherState(private val context: Context, private val scope: CoroutineSc
     private fun effectivePlayer(): Player =
         if (isInstalled(player)) player else Player.entries.firstOrNull { isInstalled(it) } ?: player
 
-    /** Opens the item in the chosen player, straight to its streams. */
+    /** Opens the item in the chosen player. */
     fun open(item: WatchItem) {
-        if (effectivePlayer() == Player.STREMIO) openInStremio(item) else openInNuvio(item)
+        when (effectivePlayer()) {
+            Player.NUVIO -> openInNuvio(item)
+            Player.STREMIO -> openInStremio(item)
+            Player.PLEZY -> openInPlezy(item)
+        }
+    }
+
+    private fun openInPlezy(item: WatchItem) {
+        val url = item.plezyPlaybackUrl()
+        if (url == null) {
+            showToast("Veil has no catalog ID for this title")
+            return
+        }
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            .setPackage(PLEZY_PKG)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!start(intent)) showToast("Couldn't open the playback link in Plezy")
     }
 
     /** stremio:///detail/{type}/{imdb}/{videoId}: the episode's (or movie's) stream list. */
@@ -797,6 +815,7 @@ class LauncherState(private val context: Context, private val scope: CoroutineSc
         const val NUVIO = "com.nuvio.tv"
         const val NUVIO_PKG = NUVIO
         const val STREMIO_PKG = "com.stremio.one"
+        const val PLEZY_PKG = "com.edde746.plezy"
         val DEFAULT_PINS = listOf(
             "io.gh.reisxd.tizentube.cobalt",
             NUVIO,
