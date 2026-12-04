@@ -53,6 +53,11 @@
     <string name="rows_below_dock_label">Rows below dock</string>
     <string name="rows_dock_only">Only dock</string>
     <string name="dock_opacity_label">Dock band opacity</string>
+    <string name="watch_next_blur_label">Continue Watching background blur</string>
+    <string name="watch_next_blur_very_light">Very light</string>
+    <string name="watch_next_blur_light">Light</string>
+    <string name="watch_next_blur_medium">Medium</string>
+    <string name="watch_next_blur_strong">Strong</string>
     <string name="wallpaper_label">Wallpaper</string>
     <string name="wallpaper_state">Wallpaper: %1$s</string>
     <string name="wallpaper_none">None</string>

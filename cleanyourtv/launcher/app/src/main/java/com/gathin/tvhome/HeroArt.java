@@ -14,6 +14,7 @@ import android.graphics.drawable.Drawable;
 final class HeroArt {
     static final int W = 48, H = 27;
     private static final float SATURATION = 1.7f;
+    private static final int[] POSTER_RADII = {1, 3, 5};
 
     private HeroArt() {
     }
@@ -30,11 +31,11 @@ final class HeroArt {
         d.setBounds(0, 0, big.getWidth(), big.getHeight());
         d.draw(c);
         d.setBounds(saved);
-        return soften(big, 2, true);
+        return soften(big, 2, 3, true);
     }
 
     /** Keeps a poster's proportions and dims it so the text and tiles remain readable. */
-    static Bitmap fromPoster(Bitmap art) {
+    static Bitmap fromPoster(Bitmap art, int blurLevel) {
         int width = Math.min(art.getWidth(), Math.max(1, art.getHeight() * W / H));
         int height = Math.min(art.getHeight(), Math.max(1, art.getWidth() * H / W));
         int left = (art.getWidth() - width) / 2;
@@ -46,10 +47,11 @@ final class HeroArt {
                 new Rect(0, 0, big.getWidth(), big.getHeight()),
                 new Paint(Paint.FILTER_BITMAP_FLAG));
         canvas.drawColor(0x80000000);
-        return soften(big, 3, false);
+        if (blurLevel == Config.WATCH_NEXT_BLUR_VERY_LIGHT) return soften(big, 1, 2, false);
+        return soften(big, POSTER_RADII[blurLevel - 1], 3, false);
     }
 
-    private static Bitmap soften(Bitmap big, int radius, boolean boostColor) {
+    private static Bitmap soften(Bitmap big, int radius, int passes, boolean boostColor) {
         // Halve twice: each filtered halving averages 2×2 pixels, where one 4× step would skip most of them.
         Bitmap half = Bitmap.createScaledBitmap(big, W * 2, H * 2, true);
         big.recycle();
@@ -59,8 +61,8 @@ final class HeroArt {
         int[] px = new int[W * H];
         small.getPixels(px, 0, W, 0, 0, W, H);
         if (boostColor) saturate(px);
-        // Three box passes approximate a gaussian, so the stretched image shows no seams between pixels.
-        for (int pass = 0; pass < 3; pass++) {
+        // Repeated box passes approximate a Gaussian blur.
+        for (int pass = 0; pass < passes; pass++) {
             px = boxBlur(px, W, H, radius, true);
             px = boxBlur(px, W, H, radius, false);
         }

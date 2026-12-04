@@ -31,6 +31,8 @@ public final class LauncherSettingsActivity extends Activity {
     private SharedPreferences choices;
     private final TextView[] columnChoices = new TextView[4];
     private final TextView[] rowChoices = new TextView[5];
+    private static final int[] BLUR_LEVELS = {0, Config.WATCH_NEXT_BLUR_VERY_LIGHT, 1, 2, 3};
+    private final TextView[] blurChoices = new TextView[BLUR_LEVELS.length];
     private static final int[] DOCK_OPACITIES = {100, 70, 50, 30};
     private final TextView[] dockChoices = new TextView[DOCK_OPACITIES.length];
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
@@ -43,6 +45,7 @@ public final class LauncherSettingsActivity extends Activity {
     private Switch inputsChoice;
     private int columns;
     private int rowsBelowDock;
+    private int watchNextBlur;
     private int dockOpacity;
     private String clockFormat;
     private boolean animations;
@@ -63,6 +66,7 @@ public final class LauncherSettingsActivity extends Activity {
         });
         columns = config.columns;
         rowsBelowDock = config.rowsBelowDock;
+        watchNextBlur = Config.watchNextBlur(choices);
         dockOpacity = config.dockOpacity;
         clockFormat = config.clockFormat;
         animations = config.animations;
@@ -105,6 +109,20 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
+        int[] blurIds = {R.id.watchNextBlurOff, R.id.watchNextBlurVeryLight, R.id.watchNextBlurLight,
+                R.id.watchNextBlurMedium, R.id.watchNextBlurStrong};
+        for (int i = 0; i < blurIds.length; i++) {
+            final int level = BLUR_LEVELS[i];
+            blurChoices[i] = findViewById(blurIds[i]);
+            blurChoices[i].setOnClickListener(v -> {
+                if (watchNextBlur == level) return;
+                watchNextBlur = level;
+                choices.edit().putInt(Config.WATCH_NEXT_BLUR_KEY, level).apply();
+                changed();
+                refresh();
+            });
+        }
+        findViewById(R.id.watchNextBlurSettings).setVisibility(config.dockRow ? View.VISIBLE : View.GONE);
         int[] clockIds = {R.id.clockSystem, R.id.clock12, R.id.clock24};
         for (int i = 0; i < clockIds.length; i++) {
             final String value = CLOCK_FORMATS[i];
@@ -125,6 +143,7 @@ public final class LauncherSettingsActivity extends Activity {
             reverseRow(columnChoices);
             reverseRow(rowChoices);
             reverseRow(dockChoices);
+            reverseRow(blurChoices);
             reverseRow(clockChoices);
         }
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
@@ -169,10 +188,12 @@ public final class LauncherSettingsActivity extends Activity {
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY)
-                    .remove(Config.SHOW_INPUTS_PILL_KEY).remove(OpenOnStart.KEY).commit();
+                    .remove(Config.SHOW_INPUTS_PILL_KEY).remove(Config.WATCH_NEXT_BLUR_KEY)
+                    .remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
+            watchNextBlur = Config.watchNextBlur(choices);
             dockOpacity = current.dockOpacity;
             clockFormat = current.clockFormat;
             animations = current.animations;
@@ -312,6 +333,9 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = 0; i < rowChoices.length; i++) {
             rowChoices[i].setSelected(rowsBelowDock == Config.DOCK_ONLY + i);
         }
+        for (int i = 0; i < blurChoices.length; i++) {
+            blurChoices[i].setSelected(watchNextBlur == BLUR_LEVELS[i]);
+        }
         for (int i = 0; i < dockChoices.length; i++) {
             dockChoices[i].setSelected(dockOpacity == DOCK_OPACITIES[i]);
         }
@@ -339,6 +363,7 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(Config.SHOW_INPUTS_PILL_KEY)
+                || choices.contains(Config.WATCH_NEXT_BLUR_KEY)
                 || choices.contains(OpenOnStart.KEY);
     }
 

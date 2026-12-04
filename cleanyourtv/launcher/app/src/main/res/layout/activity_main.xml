@@ -23,7 +23,7 @@
         android:visibility="gone"
         android:importantForAccessibility="no" />
 
-    <!-- Ambient glow in the colour of the focused app below the dock. -->
+    <!-- Ambient glow in the focused app's colour. -->
     <View
         android:id="@+id/ambient"
         android:layout_width="match_parent"

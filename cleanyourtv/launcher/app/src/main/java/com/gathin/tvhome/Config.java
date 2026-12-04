@@ -46,6 +46,9 @@ final class Config {
     static final String DOCK_OPACITY_KEY = "dock_opacity";
     static final String CLOCK_FORMAT_KEY = "clock_format";
     static final String SHOW_INPUTS_PILL_KEY = "show_inputs_pill";
+    static final String WATCH_NEXT_BLUR_KEY = "watch_next_blur";
+    static final int WATCH_NEXT_BLUR_VERY_LIGHT = 5;
+    private static final int DEFAULT_WATCH_NEXT_BLUR = 2;
     /**
      * Counts the changes made in Launcher settings. Home remembers the count it was built with and rebuilds on
      * resume when it differs, however the settings were left (see MainActivity#onResume).
@@ -56,6 +59,16 @@ final class Config {
     static boolean settingsChanged(long seen, long current) {
         return seen != current;
     }
+
+    static int watchNextBlur(SharedPreferences choices) {
+        int level = choices.getInt(WATCH_NEXT_BLUR_KEY, DEFAULT_WATCH_NEXT_BLUR);
+        return switch (level) {
+            case 0, 1, 2, 3, WATCH_NEXT_BLUR_VERY_LIGHT -> level;
+            case 4 -> 3;   // The former Very strong setting falls back to Strong.
+            default -> DEFAULT_WATCH_NEXT_BLUR;
+        };
+    }
+
     private static final String THEME_REVISION_NAME = "theme_revision";
     private static final String THEME_SIGNATURE_KEY = "theme_signature";
 
@@ -784,12 +797,13 @@ final class Config {
             SharedPreferences.Editor editor = choices.edit();
             if (!"absent".equals(token)) editor.remove("columns").remove("animations")
                     .remove("advanced_effects").remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY)
-                    .remove(DOCK_OPACITY_KEY).remove(CLOCK_FORMAT_KEY).remove(SHOW_INPUTS_PILL_KEY);
+                    .remove(DOCK_OPACITY_KEY).remove(CLOCK_FORMAT_KEY).remove(SHOW_INPUTS_PILL_KEY)
+                    .remove(WATCH_NEXT_BLUR_KEY);
             editor.putString(THEME_SIGNATURE_KEY, signature).commit();
         } else if (!seen.equals(signature)) {
             choices.edit().remove("columns").remove("animations").remove("advanced_effects")
                     .remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY).remove(DOCK_OPACITY_KEY)
-                    .remove(CLOCK_FORMAT_KEY).remove(SHOW_INPUTS_PILL_KEY)
+                    .remove(CLOCK_FORMAT_KEY).remove(SHOW_INPUTS_PILL_KEY).remove(WATCH_NEXT_BLUR_KEY)
                     .putString(THEME_SIGNATURE_KEY, signature).commit();
         }
     }

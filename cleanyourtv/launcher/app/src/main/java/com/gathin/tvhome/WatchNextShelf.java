@@ -77,6 +77,7 @@ final class WatchNextShelf {
     private final Consumer<View> focusDock;
     private final Consumer<Bitmap> showBackdrop;
     private final boolean animations;
+    private final int blurLevel;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Runnable refresh = this::refresh;
@@ -95,13 +96,14 @@ final class WatchNextShelf {
     private boolean shelfVisible;
 
     WatchNextShelf(Activity activity, FrameLayout host, Runnable reposition, Runnable focusTop,
-                   Consumer<View> focusDock, Consumer<Bitmap> showBackdrop, boolean animations) {
+                   Consumer<View> focusDock, Consumer<Bitmap> showBackdrop, boolean animations, int blurLevel) {
         this.activity = activity;
         this.reposition = reposition;
         this.focusTop = focusTop;
         this.focusDock = focusDock;
         this.showBackdrop = showBackdrop;
         this.animations = animations;
+        this.blurLevel = blurLevel;
         resolver = activity.getContentResolver();
         prefs = activity.getSharedPreferences("watch_next", Activity.MODE_PRIVATE);
         shelf = new LinearLayout(activity);
@@ -248,7 +250,7 @@ final class WatchNextShelf {
                 source = entry.poster;
                 art = artwork(entry.pkg, source.uri);
             }
-            Bitmap backdrop = art == null ? null : HeroArt.fromPoster(art);
+            Bitmap backdrop = art == null || blurLevel == 0 ? null : HeroArt.fromPoster(art, blurLevel);
             result.add(new Card(entry, art, backdrop, aspect(source.aspect, art)));
         }
         return result;
@@ -425,6 +427,14 @@ final class WatchNextShelf {
             if (((Card) card.getTag()).entry.id == focusedId) return card.requestFocus();
         }
         return cards.getChildAt(0).requestFocus();
+    }
+
+    Bitmap firstBackdrop() {
+        for (int i = 0; i < cards.getChildCount(); i++) {
+            Bitmap backdrop = ((Card) cards.getChildAt(i).getTag()).backdrop;
+            if (backdrop != null) return backdrop;
+        }
+        return null;
     }
 
     private boolean navigate(View tile, int key, KeyEvent event) {
