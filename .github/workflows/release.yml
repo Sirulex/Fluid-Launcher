@@ -54,11 +54,23 @@ jobs:
           printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk_root" "$sdk_root" >> "$GITHUB_ENV"
 
       - name: Verify and build both ARM APKs
+        shell: bash
         working-directory: cleanyourtv/launcher
         run: |
           ./gradlew --no-daemon -PlauncherApplicationId=com.sirulex.fluidlauncher \
             -PlauncherArmSplits=true -PlauncherUnsignedRelease=true \
+            -PlauncherVersionName="$RELEASE_TAG" \
             :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+
+          apkanalyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          for abi in armeabi-v7a arm64-v8a; do
+            apk="app/build/outputs/apk/release/app-$abi-release-unsigned.apk"
+            version_name=$("$apkanalyzer" manifest version-name "$apk")
+            if [[ "$version_name" != "$RELEASE_TAG" ]]; then
+              printf 'Expected APK version %s for %s, found %s\n' "$RELEASE_TAG" "$abi" "$version_name" >&2
+              exit 1
+            fi
+          done
 
       - name: Sign and verify both APKs
         shell: bash
