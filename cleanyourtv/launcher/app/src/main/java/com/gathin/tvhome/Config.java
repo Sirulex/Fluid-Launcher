@@ -48,7 +48,7 @@ final class Config {
     static final String SHOW_INPUTS_PILL_KEY = "show_inputs_pill";
     static final String WATCH_NEXT_BLUR_KEY = "watch_next_blur";
     static final int WATCH_NEXT_BLUR_VERY_LIGHT = 5;
-    private static final int DEFAULT_WATCH_NEXT_BLUR = 2;
+    private static final int DEFAULT_WATCH_NEXT_BLUR = 1;
     /**
      * Counts the changes made in Launcher settings. Home remembers the count it was built with and rebuilds on
      * resume when it differs, however the settings were left (see MainActivity#onResume).
@@ -710,7 +710,8 @@ final class Config {
         if (!wallpaperEnabled) wallpaper = null;
         int rotationMinutes = json == null ? 0 : integer(json, "wallpaper_rotation_minutes", 0, 0, 1440);
         int wallpaperDim = json == null ? 0 : integer(json, "wallpaper_dim", 0, 0, 90);
-        int dockOpacity = json == null ? 100 : integer(json, "dock_opacity", 100, 30, 100);
+        int dockOpacity = res.getInteger(R.integer.dock_opacity);
+        if (json != null) dockOpacity = integer(json, "dock_opacity", dockOpacity, 30, 100);
         dockOpacity = chosenDockOpacity(choices.getInt(DOCK_OPACITY_KEY, -1), dockOpacity);
         clockFormat = choices.getString(CLOCK_FORMAT_KEY, clockFormat);
         String wallpaperOrder = json == null ? WallpaperRotation.ORDER_SHUFFLE
