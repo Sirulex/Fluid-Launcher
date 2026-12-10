@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [<img src="a-flow.png" width="180" alt="A folded mint ribbon shaped like an F.">](a-flow.png) | [<img src="b-orbit.png" width="180" alt="Two blue arcs around an open center.">](b-orbit.png) | [<img src="c-horizon.png" width="180" alt="A lavender TV outline with a wave along its bottom edge.">](c-horizon.png) |
 
-These candidates were generated with the built-in ImageGen tool.
+**Flow** is the Fluid Launcher app icon and TV banner. These designs were generated with the built-in ImageGen tool.
 
 <details>
 <summary>Image generation prompts</summary>
