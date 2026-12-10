@@ -8,11 +8,11 @@ Fluid Launcher is a customizable Android home screen designed for big screens an
 compatible devices running **Android 8.0 or later (API 26+)**, including Android TV, Google TV, Fire TV, and other
 Android-based devices. Whether it can become your default home app depends on the device's firmware.
 
-[GitHub Releases](https://github.com/Sirulex/Fluid-Launcher/releases) · [CleanYourTV guide](cleanyourtv/GUIDE.md) · [Logo gallery](docs/branding/logo-options.md)
+[GitHub Releases](https://github.com/Sirulex/Fluid-Launcher/releases) · [CleanYourTV guide](cleanyourtv/GUIDE.md)
 
-![Fluid Launcher settings showing app columns, dock layout, and five Continue Watching blur levels](docs/screenshots/launcher-settings.png)
+![Fluid Launcher Home with three Continue Watching cards, a blurred backdrop, and the app dock](docs/screenshots/launcher-home.png)
 
-*Launcher settings with German as the default interface language.*
+*Home shown on an Android TV emulator with sample apps and Continue Watching entries. [Artwork credits](cleanyourtv/themes/aerial/CREDITS.md)*
 
 ## Features
 
