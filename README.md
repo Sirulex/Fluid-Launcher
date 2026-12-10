@@ -51,7 +51,8 @@ To sideload with ADB, run `adb -s <device> install -r --user 0 <apk>`.
 
 Pushing a new tag builds standalone APKs for **ARMv7** (`armeabi-v7a`, 32-bit) and
 **ARMv8** (`arm64-v8a`, 64-bit). GitHub Releases publishes both APKs and their SHA-256 checksums
-after the release checks pass. Both APKs use the exact tag as their Android version name.
+after the release checks pass. Both APKs use the tag as their Android version name with the leading
+`v` removed from numeric tags. A tag of `v1.3.0` displays as `1.3.0` in Android.
 
 Increase the app's `versionCode` in [app/build.gradle](cleanyourtv/launcher/app/build.gradle)
 for each release intended to supersede the previous one.

@@ -57,17 +57,22 @@ jobs:
         shell: bash
         working-directory: cleanyourtv/launcher
         run: |
+          version_name="$RELEASE_TAG"
+          if [[ "$version_name" == v[0-9]* ]]; then
+            version_name="${version_name#v}"
+          fi
+
           ./gradlew --no-daemon -PlauncherApplicationId=com.sirulex.fluidlauncher \
             -PlauncherArmSplits=true -PlauncherUnsignedRelease=true \
-            -PlauncherVersionName="$RELEASE_TAG" \
+            -PlauncherVersionName="$version_name" \
             :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
 
           apkanalyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           for abi in armeabi-v7a arm64-v8a; do
             apk="app/build/outputs/apk/release/app-$abi-release-unsigned.apk"
-            version_name=$("$apkanalyzer" manifest version-name "$apk")
-            if [[ "$version_name" != "$RELEASE_TAG" ]]; then
-              printf 'Expected APK version %s for %s, found %s\n' "$RELEASE_TAG" "$abi" "$version_name" >&2
+            apk_version=$("$apkanalyzer" manifest version-name "$apk")
+            if [[ "$apk_version" != "$version_name" ]]; then
+              printf 'Expected APK version %s for %s, found %s\n' "$version_name" "$abi" "$apk_version" >&2
               exit 1
             fi
           done
