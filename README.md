@@ -54,6 +54,10 @@ Pushing a new tag builds standalone APKs for **ARMv7** (`armeabi-v7a`, 32-bit) a
 after the release checks pass. Both APKs use the tag as their Android version name with the leading
 `v` removed from numeric tags. A tag of `v1.3.0` displays as `1.3.0` in Android.
 
+Tags such as `v1.3.0-beta` or `v1.3.0-beta.2` publish as GitHub prereleases. Their
+`Fluid-Launcher-Beta-*.apk` files install as **Fluid Launcher Beta** (`com.sirulex.fluidlauncher.beta`)
+alongside the stable app. Android shows the full version suffix, for example `1.3.0-beta`.
+
 Increase the app's `versionCode` in [app/build.gradle](cleanyourtv/launcher/app/build.gradle)
 for each release intended to supersede the previous one.
 

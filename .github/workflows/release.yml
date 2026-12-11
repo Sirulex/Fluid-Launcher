@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 30
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RELEASE_PACKAGE_BASE: com.sirulex.fluidlauncher
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -34,6 +35,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Choose release channel
+        shell: bash
+        run: |
+          prerelease_tag='^v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          prerelease=false
+          package_id="$RELEASE_PACKAGE_BASE"
+          apk_prefix=Fluid-Launcher
+          if [[ "$RELEASE_TAG" =~ $prerelease_tag ]]; then
+            prerelease=true
+            package_id+=.beta
+            apk_prefix=Fluid-Launcher-Beta
+          fi
+          printf 'RELEASE_PRERELEASE=%s\nRELEASE_PACKAGE_ID=%s\nRELEASE_APK_PREFIX=%s\n' \
+            "$prerelease" "$package_id" "$apk_prefix" >> "$GITHUB_ENV"
 
       - name: Install Android SDK packages
         shell: bash
@@ -62,8 +78,9 @@ jobs:
             version_name="${version_name#v}"
           fi
 
-          ./gradlew --no-daemon -PlauncherApplicationId=com.sirulex.fluidlauncher \
+          ./gradlew --no-daemon -PlauncherApplicationId="$RELEASE_PACKAGE_BASE" \
             -PlauncherArmSplits=true -PlauncherUnsignedRelease=true \
+            -PlauncherPrerelease="$RELEASE_PRERELEASE" \
             -PlauncherVersionName="$version_name" \
             :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
 
@@ -73,6 +90,11 @@ jobs:
             apk_version=$("$apkanalyzer" manifest version-name "$apk")
             if [[ "$apk_version" != "$version_name" ]]; then
               printf 'Expected APK version %s for %s, found %s\n' "$version_name" "$abi" "$apk_version" >&2
+              exit 1
+            fi
+            apk_package=$("$apkanalyzer" manifest application-id "$apk")
+            if [[ "$apk_package" != "$RELEASE_PACKAGE_ID" ]]; then
+              printf 'Expected APK package %s for %s, found %s\n' "$RELEASE_PACKAGE_ID" "$abi" "$apk_package" >&2
               exit 1
             fi
           done
@@ -99,18 +121,24 @@ jobs:
           apks=cleanyourtv/launcher/app/build/outputs/apk/release
           mkdir -p dist
           for abi in armeabi-v7a arm64-v8a; do
-            apk="dist/Fluid-Launcher-$abi.apk"
+            apk="dist/$RELEASE_APK_PREFIX-$abi.apk"
             "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
               --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
               --out "$apk" "$apks/app-$abi-release-unsigned.apk"
             "$build_tools/apksigner" verify --verbose "$apk"
             "$build_tools/zipalign" -c 4 "$apk"
           done
-          (cd dist && sha256sum Fluid-Launcher-*.apk > SHA256SUMS)
+          (cd dist && sha256sum "$RELEASE_APK_PREFIX"-*.apk > SHA256SUMS)
 
       - name: Publish GitHub release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          release_flags=()
+          if [[ "$RELEASE_PRERELEASE" == true ]]; then
+            release_flags+=(--prerelease --latest=false)
+          fi
           gh release create --verify-tag --generate-notes --title "Fluid Launcher $RELEASE_TAG" \
-            -- "$RELEASE_TAG" dist/Fluid-Launcher-armeabi-v7a.apk dist/Fluid-Launcher-arm64-v8a.apk dist/SHA256SUMS
+            "${release_flags[@]}" -- "$RELEASE_TAG" \
+            "dist/$RELEASE_APK_PREFIX-armeabi-v7a.apk" "dist/$RELEASE_APK_PREFIX-arm64-v8a.apk" dist/SHA256SUMS
