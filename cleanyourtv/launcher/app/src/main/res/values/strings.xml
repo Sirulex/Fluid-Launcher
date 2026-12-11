@@ -53,6 +53,7 @@
     <string name="rows_below_dock_label">Rows below dock</string>
     <string name="rows_dock_only">Only dock</string>
     <string name="dock_opacity_label">Dock band opacity</string>
+    <string name="show_mobile_apps">Show mobile apps</string>
     <string name="watch_next_blur_label">Continue Watching background blur</string>
     <string name="watch_next_blur_very_light">Very light</string>
     <string name="watch_next_blur_light">Light</string>

@@ -72,6 +72,7 @@
     <string name="rows_below_dock_label">Dock altındaki satırlar</string>
     <string name="rows_dock_only">Yalnızca dock</string>
     <string name="dock_opacity_label">Dock bandı opaklığı</string>
+    <string name="show_mobile_apps">Mobil uygulamaları göster</string>
     <string name="wallpaper_label">Duvar kâğıdı</string>
     <string name="wallpaper_state">Duvar kâğıdı: %1$s</string>
     <string name="wallpaper_none">Yok</string>

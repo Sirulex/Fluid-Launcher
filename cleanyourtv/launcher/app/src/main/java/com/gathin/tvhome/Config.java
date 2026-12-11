@@ -44,6 +44,7 @@ final class Config {
     static final int DOCK_ONLY = -1;
     static final String WALLPAPER_CHOICE_KEY = "wallpaper_choice";
     static final String DOCK_OPACITY_KEY = "dock_opacity";
+    static final String SHOW_MOBILE_APPS_KEY = "show_mobile_apps";
     static final String CLOCK_FORMAT_KEY = "clock_format";
     static final String SHOW_INPUTS_PILL_KEY = "show_inputs_pill";
     static final String WATCH_NEXT_BLUR_KEY = "watch_next_blur";
@@ -58,6 +59,10 @@ final class Config {
     /** True when Launcher settings changed something since Home was built at revision {@code seen}. */
     static boolean settingsChanged(long seen, long current) {
         return seen != current;
+    }
+
+    static boolean showMobileApps(SharedPreferences choices) {
+        return choices.getBoolean(SHOW_MOBILE_APPS_KEY, true);
     }
 
     static int watchNextBlur(SharedPreferences choices) {

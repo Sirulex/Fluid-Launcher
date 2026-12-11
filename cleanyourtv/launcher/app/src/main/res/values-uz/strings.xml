@@ -30,6 +30,7 @@
     <string name="launcher_settings">Launcher sozlamalari</string>
     <string name="columns_label">Qatordagi ilovalar</string>
     <string name="dock_opacity_label">Dock paneli noshaffofligi</string>
+    <string name="show_mobile_apps">Mobil ilovalarni ko‘rsatish</string>
     <string name="rows_below_dock_label">Dock ostidagi qatorlar</string>
     <string name="rows_dock_only">Faqat dock</string>
     <string name="wallpaper_label">Fon rasmi</string>

@@ -30,6 +30,7 @@
     <string name="launcher_settings">Innstillinger for startskjermen</string>
     <string name="columns_label">Apper per rad</string>
     <string name="dock_opacity_label">Dekkevne for dock-feltet</string>
+    <string name="show_mobile_apps">Vis mobilapper</string>
     <string name="rows_below_dock_label">Rader under favorittraden</string>
     <string name="rows_dock_only">Bare favoritter</string>
     <string name="wallpaper_label">Bakgrunnsbilde</string>

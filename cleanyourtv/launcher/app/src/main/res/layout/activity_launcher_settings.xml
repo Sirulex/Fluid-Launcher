@@ -93,6 +93,12 @@
             <TextView android:id="@+id/dock30" style="@style/SettingsColumnChoice" android:text="30%" />
         </LinearLayout>
 
+        <Switch
+            android:id="@+id/mobileAppsChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="18dp"
+            android:text="@string/show_mobile_apps" />
+
         <LinearLayout
             android:id="@+id/watchNextBlurSettings"
             android:layout_width="match_parent"

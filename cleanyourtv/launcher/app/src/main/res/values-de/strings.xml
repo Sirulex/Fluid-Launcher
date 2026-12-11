@@ -59,6 +59,7 @@
     <string name="rows_below_dock_label">Zeilen unter dem Dock</string>
     <string name="rows_dock_only">Nur Dock</string>
     <string name="dock_opacity_label">Deckkraft der Dock-Leiste</string>
+    <string name="show_mobile_apps">Mobile Apps anzeigen</string>
     <string name="watch_next_blur_label">Hintergrundunschärfe für „Weiterschauen“</string>
     <string name="watch_next_blur_very_light">Sehr leicht</string>
     <string name="watch_next_blur_light">Leicht</string>

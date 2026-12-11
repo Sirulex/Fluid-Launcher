@@ -94,12 +94,12 @@ final class LibraryApps {
         }
     }
 
-    static boolean visible(boolean tvApp, boolean themeHidden, boolean explicitlyAdded) {
-        return visible(tvApp, themeHidden, explicitlyAdded, false);
+    static boolean visible(boolean shownByDefault, boolean themeHidden, boolean explicitlyAdded) {
+        return visible(shownByDefault, themeHidden, explicitlyAdded, false);
     }
 
-    static boolean visible(boolean tvApp, boolean themeHidden, boolean explicitlyAdded, boolean removedFromHome) {
-        return !removedFromHome && (explicitlyAdded || (tvApp && !themeHidden));
+    static boolean visible(boolean shownByDefault, boolean themeHidden, boolean explicitlyAdded, boolean removedFromHome) {
+        return !removedFromHome && (explicitlyAdded || (shownByDefault && !themeHidden));
     }
 
     /** The pill after the last Home row: show_library_pill false hides it only while the top-bar button is a way in. */

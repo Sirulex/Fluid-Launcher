@@ -29,6 +29,7 @@
     <string name="launcher_settings">Setelan antarmuka</string>
     <string name="columns_label">App per baris</string>
     <string name="dock_opacity_label">Opasitas pita dock</string>
+    <string name="show_mobile_apps">Tampilkan aplikasi seluler</string>
     <string name="rows_below_dock_label">Baris di bawah dock</string>
     <string name="rows_dock_only">Hanya dock</string>
     <string name="wallpaper_label">Wallpaper</string>

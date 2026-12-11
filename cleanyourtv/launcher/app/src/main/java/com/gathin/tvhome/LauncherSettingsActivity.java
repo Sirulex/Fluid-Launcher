@@ -43,6 +43,7 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
     private Switch inputsChoice;
+    private Switch mobileAppsChoice;
     private int columns;
     private int rowsBelowDock;
     private int watchNextBlur;
@@ -109,6 +110,12 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
+        mobileAppsChoice = findViewById(R.id.mobileAppsChoice);
+        mobileAppsChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(Config.SHOW_MOBILE_APPS_KEY, mobileAppsChoice.isChecked()).apply();
+            changed();
+            refresh();
+        });
         int[] blurIds = {R.id.watchNextBlurOff, R.id.watchNextBlurVeryLight, R.id.watchNextBlurLight,
                 R.id.watchNextBlurMedium, R.id.watchNextBlurStrong};
         for (int i = 0; i < blurIds.length; i++) {
@@ -187,7 +194,7 @@ public final class LauncherSettingsActivity extends Activity {
             if (!hasOnTvChoices()) return;
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY)
+                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.SHOW_MOBILE_APPS_KEY).remove(Config.CLOCK_FORMAT_KEY)
                     .remove(Config.SHOW_INPUTS_PILL_KEY).remove(Config.WATCH_NEXT_BLUR_KEY)
                     .remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
@@ -343,6 +350,7 @@ public final class LauncherSettingsActivity extends Activity {
             clockChoices[i].setSelected(CLOCK_FORMATS[i].equals(clockFormat));
         }
         inputsChoice.setChecked(showInputsPill);
+        mobileAppsChoice.setChecked(Config.showMobileApps(choices));
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,
@@ -363,7 +371,7 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(Config.SHOW_INPUTS_PILL_KEY)
-                || choices.contains(Config.WATCH_NEXT_BLUR_KEY)
+                || choices.contains(Config.WATCH_NEXT_BLUR_KEY) || choices.contains(Config.SHOW_MOBILE_APPS_KEY)
                 || choices.contains(OpenOnStart.KEY);
     }
 

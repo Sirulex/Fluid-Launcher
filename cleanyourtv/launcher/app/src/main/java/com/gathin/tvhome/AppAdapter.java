@@ -11,9 +11,12 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.Outline;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -200,6 +203,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final Set<String> hidden;
     /** Apps pre-seeded into the App library's "added" set (config.xml library_apps); empty by default. */
     private final Set<String> libraryPreload;
+    /** Packages excluded from automatically added mobile apps, as from the App library. */
+    private final Set<String> libraryExcluded;
+    private final boolean showMobileApps;
     private final boolean animations;
     private final boolean advancedEffects;
     private final boolean showLibrary;
@@ -230,6 +236,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.fillDock = cfg.fillDock;
         this.hidden = new HashSet<>(cfg.hiddenApps);
         this.libraryPreload = new HashSet<>(cfg.libraryApps);
+        this.libraryExcluded = new HashSet<>(cfg.libraryExcludedApps);
+        this.showMobileApps = Config.showMobileApps(ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE));
         this.animations = cfg.animations;
         this.advancedEffects = cfg.animations && cfg.advancedEffects;
         this.showHomeSettings = cfg.showHomeSettingsShortcut;
@@ -260,20 +268,22 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     void reload(List<Cards.Card> cards, List<ResolveInfo> leanback) {
         PackageManager pm = ctx.getPackageManager();
         // The LEANBACK query is shared with the module-card check (MainActivity); copy it before adding
-        // library apps so the caller's list stays as it was.
+        // mobile apps so the caller's list stays as it was.
         List<ResolveInfo> found = new ArrayList<>(leanback);
         Set<String> tvPackages = new HashSet<>();
-        for (ResolveInfo ri : found) if (ri.activityInfo != null) tvPackages.add(ri.activityInfo.packageName);
+        for (ResolveInfo ri : found) {
+            if (ri.activityInfo != null && ri.activityInfo.exported) tvPackages.add(ri.activityInfo.packageName);
+        }
         leanbackPackages = tvPackages;
         // Copy before merging: LibraryApps.load() may return an immutable empty set (#419).
         Set<String> added = new HashSet<>(LibraryApps.load(ctx));
         added.addAll(libraryPreload);
         Set<String> removed = LibraryApps.loadRemoved(ctx);
-        if (!added.isEmpty()) {
+        if (showMobileApps || !added.isEmpty()) {
             Set<String> seen = new HashSet<>(tvPackages);
             for (ResolveInfo ri : pm.queryIntentActivities(
                     new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
-                if (ri.activityInfo != null && added.contains(ri.activityInfo.packageName)
+                if (ri.activityInfo != null && ri.activityInfo.exported
                         && seen.add(ri.activityInfo.packageName)) found.add(ri);
             }
         }
@@ -286,8 +296,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         for (ResolveInfo ri : found) {
             if (ri.activityInfo == null) continue;
             String pkg = ri.activityInfo.packageName;
+            boolean tvApp = tvPackages.contains(pkg);
+            boolean shownByDefault = tvApp || (showMobileApps && !libraryExcluded.contains(pkg));
             if (pkg.equals(ctx.getPackageName()) || !ri.activityInfo.exported
-                    || !LibraryApps.visible(tvPackages.contains(pkg), hidden.contains(pkg), added.contains(pkg), removed.contains(pkg))) continue;
+                    || !LibraryApps.visible(shownByDefault, hidden.contains(pkg), added.contains(pkg), removed.contains(pkg))) continue;
             ComponentName component = new ComponentName(pkg, ri.activityInfo.name);
             Cards.Card card = cardByPkg.get(pkg);
             if (card != null && !card.component.equals(component)) continue;   // the card stands in for this tile
@@ -296,15 +308,22 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             String label = card != null ? card.label : Cards.cleanLabel(
                     appLabels.containsKey(pkg) ? appLabels.get(pkg) : String.valueOf(ri.loadLabel(pm)), pkg);
             if (!seen.add(pkg + '\n' + label)) continue;
-            Drawable banner = null;
+            boolean forceIcon = iconTiles.contains(pkg);
             // uniform_tiles draws the icon, so an app's banner is never loaded. A module card keeps its banner.
-            if (!(uniformTiles && card == null)) {
+            boolean useUniformIcon = uniformTiles && card == null;
+            Drawable banner = null;
+            if (!useUniformIcon) {
                 banner = bundledBanner(appBanners.get(pkg));
-                if (banner == null) banner = iconTiles.contains(pkg) ? iconBanner(ri.loadIcon(pm)) : loadBanner(pm, ri);
+                if (banner == null && !forceIcon) banner = loadBanner(pm, ri);
             }
             // The icon is only drawn (and sampled for the glow) when there is no banner, so a tile with a
             // banner skips loading and decoding it.
             Drawable icon = banner == null ? ri.loadIcon(pm) : null;
+            if (icon != null) {
+                if (!tvApp) banner = new MobileBanner(icon);
+                else if (forceIcon && !useUniformIcon) banner = iconBanner(icon);
+                if (banner != null) icon = null;
+            }
             if (card != null) {
                 fresh.add(new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent));
             } else {
@@ -538,7 +557,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 .setComponent(e.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         // TV apps launch with the same leanback intent as from the stock launcher or the remote, so an app
-        // already running resumes instead of restarting; only phone apps added from the library use plain MAIN.
+        // already running resumes instead of restarting; mobile apps use plain MAIN.
         if (leanbackPackages.contains(e.pkg)) i.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
         String action = launchActions.get(e.pkg);
         String inputId = LaunchActions.inputId(action);
@@ -693,6 +712,70 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Share of the tile height the icon takes in uniform_tiles mode (onCreateViewHolder). */
     private static final float ICON_SHARE = 0.62f;
 
+    /** A landscape tile with the app icon centered over its own color. */
+    private static final class MobileBanner extends Drawable {
+        private final Drawable icon;
+        private final GradientDrawable fill = new GradientDrawable();
+        private boolean sampled;
+
+        MobileBanner(Drawable icon) {
+            this.icon = icon;
+            fill.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+        }
+
+        @Override public int getIntrinsicWidth() { return 320; }
+        @Override public int getIntrinsicHeight() { return 180; }
+
+        @Override protected void onBoundsChange(Rect bounds) {
+            fill.setBounds(bounds);
+            int side = Math.round(Math.min(bounds.width(), bounds.height()) * ICON_SHARE);
+            int width = side, height = side;
+            int iconWidth = icon.getIntrinsicWidth(), iconHeight = icon.getIntrinsicHeight();
+            if (iconWidth > 0 && iconHeight > 0) {
+                width = Math.round(side * (float) iconWidth / Math.max(iconWidth, iconHeight));
+                height = Math.round(side * (float) iconHeight / Math.max(iconWidth, iconHeight));
+            }
+            int left = bounds.left + (bounds.width() - width) / 2;
+            int top = bounds.top + (bounds.height() - height) / 2;
+            icon.setBounds(left, top, left + width, top + height);
+        }
+
+        @Override public void draw(@NonNull Canvas canvas) {
+            // Sample only when the tile is drawn, and draw at the requested size without a stored banner bitmap.
+            if (!sampled) {
+                Drawable background = icon instanceof AdaptiveIconDrawable
+                        ? ((AdaptiveIconDrawable) icon).getBackground() : null;
+                if (background instanceof ColorDrawable && background.getAlpha() == 255) {
+                    fill.setColor(((ColorDrawable) background).getColor());
+                } else {
+                    int[] colors = iconPlate(icon);
+                    fill.setColors(colors != null ? colors
+                            : tintedBackdrop(dominantColor(background != null ? background : icon)));
+                }
+                sampled = true;
+            }
+            fill.draw(canvas);
+            icon.draw(canvas);
+        }
+
+        @Override public void setAlpha(int alpha) {
+            fill.setAlpha(alpha);
+            icon.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override public void setColorFilter(ColorFilter filter) {
+            fill.setColorFilter(filter);
+            icon.setColorFilter(filter);
+            invalidateSelf();
+        }
+
+        @Deprecated
+        @Override public int getOpacity() {
+            return fill.getAlpha() == 255 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT;
+        }
+    }
+
     /**
      * The colour covering most of an icon, for a card that should read as that app: a small saturated badge
      * (a red "new" corner on a blue icon) must not win, as it can with {@link #vividColor}. Grey if none.
@@ -744,7 +827,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      */
     private static int[] backdrop(Drawable live, int fallback) {
         int[] plate = iconPlate(live);
-        if (plate != null) return plate;
+        return plate != null ? plate : tintedBackdrop(fallback);
+    }
+
+    private static int[] tintedBackdrop(int fallback) {
         float[] hsv = new float[3];
         Color.colorToHSV(fallback, hsv);
         // Yellow darkened turns olive: lean it to amber instead.

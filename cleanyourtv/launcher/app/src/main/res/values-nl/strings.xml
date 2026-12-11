@@ -30,6 +30,7 @@
     <string name="launcher_settings">Launcher-instellingen</string>
     <string name="columns_label">Apps per rij</string>
     <string name="dock_opacity_label">Dekking van de dockbalk</string>
+    <string name="show_mobile_apps">Mobiele apps tonen</string>
     <string name="rows_below_dock_label">Rijen onder het dock</string>
     <string name="rows_dock_only">Alleen het dock</string>
     <string name="wallpaper_label">Achtergrond</string>

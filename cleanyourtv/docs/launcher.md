@@ -73,6 +73,8 @@ The launcher's own page has these rows, top to bottom:
   offscreen until you press Down. The default **0** leaves a peek at that row.
 - **Dock band opacity** offers 100%, 70%, 50% or 30%, with 50% by default, when the dock is its own row
   (`dock_row`, on by default).
+- **Show mobile apps** adds apps without a TV launcher entry to Home by default. Apps without a TV banner
+  get a landscape tile based on their icon. Turn the switch off to keep TV apps and shortcuts added manually.
 - **Continue Watching background blur** ranges from **Off** to **Strong**, with **Light** by default.
 - **Clock**: **System** follows the TV's 12- or 24-hour setting; **12-hour** or **24-hour** sets the launcher's
   clocks (Home and the clock screensaver) to that, whatever the TV uses (`clock_format` in a theme).
