@@ -714,7 +714,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     : savedInstanceState.getLong(STATE_WATCH_NEXT_BACKDROP_ID, -1);
             watchNext = new WatchNextShelf(this, (FrameLayout) grid.getParent(), this::positionWatchNext,
                     () -> firstTopButton().requestFocus(), this::focusDockBelow,
-                    animations && !reducedMotion, blurLevel, backdropId);
+                    animations && !reducedMotion, blurLevel, Config.watchNextLayout(choices), backdropId);
         }
 
         // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
@@ -1849,7 +1849,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (glassShown && glassOverWatchNext && glassCardRect.equals(bounds)) return;
         float scale = animations && !reducedMotion ? WatchNextShelf.FOCUS_SCALE : 1f;
         hideHero();
-        moveGlass(bounds, scale, WatchNextShelf.CARD_RADIUS_DP * density, 0f, true);
+        moveGlass(bounds, scale, watchNext.cardRadius(), 0f, true);
     }
 
     private void setWatchNextBackdrop(Bitmap art) {
@@ -2494,7 +2494,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 && DockSlots.inDockRow(dockRow, singleRow, lastFocused, COLUMNS);
         boolean atDock = (!grid.hasFocus() || dockFocused)
                 && grid.computeVerticalScrollOffset() <= Math.round(8 * density);
-        boolean showing = watchNext.position(grid.getWidth(), grid.getPaddingTop() - Math.round(12 * density), atDock);
+        int left = grid.getPaddingLeft();
+        int right = grid.getWidth() - grid.getPaddingRight();
+        if (atDock) {
+            // Use the dock's measured tile edges, excluding focus transforms and horizontal overflow.
+            int tileLeft = right;
+            int tileRight = left;
+            for (int i = 0; i < grid.getChildCount(); i++) {
+                View item = grid.getChildAt(i);
+                int position = grid.getChildAdapterPosition(item);
+                if (position < 0 || !DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS)) continue;
+                View tile = item.findViewById(R.id.card);
+                if (tile == null || tile.getWidth() <= 0) continue;
+                int start = item.getLeft() + tile.getLeft();
+                int end = start + tile.getWidth();
+                if (end <= left || start >= right) continue;
+                tileLeft = Math.min(tileLeft, start);
+                tileRight = Math.max(tileRight, end);
+            }
+            if (tileLeft < tileRight) {
+                left = Math.max(left, tileLeft);
+                right = Math.min(right, tileRight);
+            }
+        }
+        boolean showing = watchNext.position(grid.getLeft() + left, right - left, grid.getPaddingTop(), atDock);
         if (dockTitle && cinematic) hero.setVisibility(showing ? View.INVISIBLE : View.VISIBLE);
         if (showing && focused != null && focused.getId() == R.id.watchNextCard) onWatchNextFocused(focused);
         if (watchNextBackdropEnabled) {

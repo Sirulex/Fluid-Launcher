@@ -48,6 +48,7 @@ final class Config {
     static final String CLOCK_FORMAT_KEY = "clock_format";
     static final String SHOW_INPUTS_PILL_KEY = "show_inputs_pill";
     static final String WATCH_NEXT_BLUR_KEY = "watch_next_blur";
+    static final String WATCH_NEXT_LAYOUT_KEY = "watch_next_layout";
     static final String ALWAYS_SHOW_BLURRED_BACKGROUND_KEY = "always_show_blurred_background";
     static final int WATCH_NEXT_BLUR_VERY_LIGHT = 5;
     private static final int DEFAULT_WATCH_NEXT_BLUR = 1;
@@ -77,6 +78,10 @@ final class Config {
 
     static boolean alwaysShowBlurredBackground(SharedPreferences choices) {
         return choices.getBoolean(ALWAYS_SHOW_BLURRED_BACKGROUND_KEY, false);
+    }
+
+    static WatchNextLayout watchNextLayout(SharedPreferences choices) {
+        return WatchNextLayout.fromKey(choices.getString(WATCH_NEXT_LAYOUT_KEY, WatchNextLayout.CARDS.key));
     }
 
     private static final String THEME_REVISION_NAME = "theme_revision";
@@ -804,13 +809,13 @@ final class Config {
             if (!"absent".equals(token)) editor.remove("columns").remove("animations")
                     .remove("advanced_effects").remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY)
                     .remove(DOCK_OPACITY_KEY).remove(CLOCK_FORMAT_KEY).remove(SHOW_INPUTS_PILL_KEY)
-                    .remove(WATCH_NEXT_BLUR_KEY).remove(ALWAYS_SHOW_BLURRED_BACKGROUND_KEY);
+                    .remove(WATCH_NEXT_BLUR_KEY).remove(ALWAYS_SHOW_BLURRED_BACKGROUND_KEY).remove(WATCH_NEXT_LAYOUT_KEY);
             editor.putString(THEME_SIGNATURE_KEY, signature).commit();
         } else if (!seen.equals(signature)) {
             choices.edit().remove("columns").remove("animations").remove("advanced_effects")
                     .remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY).remove(DOCK_OPACITY_KEY)
                     .remove(CLOCK_FORMAT_KEY).remove(SHOW_INPUTS_PILL_KEY).remove(WATCH_NEXT_BLUR_KEY)
-                    .remove(ALWAYS_SHOW_BLURRED_BACKGROUND_KEY)
+                    .remove(ALWAYS_SHOW_BLURRED_BACKGROUND_KEY).remove(WATCH_NEXT_LAYOUT_KEY)
                     .putString(THEME_SIGNATURE_KEY, signature).commit();
         }
     }

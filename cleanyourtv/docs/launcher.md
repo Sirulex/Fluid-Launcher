@@ -77,6 +77,8 @@ The launcher's own page has these rows, top to bottom:
   (`dock_row`, on by default).
 - **Show mobile apps** adds apps without a TV launcher entry to Home by default. Apps without a TV banner
   get a landscape tile based on their icon. Turn the switch off to keep TV apps and shortcuts added manually.
+- **Continue Watching layout** offers **Cards**, the default, and **Featured**, which shows the selected
+  title's artwork and details side by side. Use Left and Right to browse titles in either layout.
 - **Continue Watching background blur** ranges from **Off** to **Strong**, with **Light** by default.
 - **Always show blurred background** keeps the last selected Continue Watching artwork behind the app grid
   when background blur is on. The switch is off by default. The dock restores that artwork either way.

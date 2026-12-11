@@ -62,6 +62,12 @@
     <string name="rows_dock_only">Nur Dock</string>
     <string name="dock_opacity_label">Deckkraft der Dock-Leiste</string>
     <string name="show_mobile_apps">Mobile Apps anzeigen</string>
+    <string name="watch_next_layout_label">Layout für „Weiterschauen“</string>
+    <string name="watch_next_layout_cards">Kacheln</string>
+    <string name="watch_next_layout_featured">Detailansicht</string>
+    <string name="watch_next_season">Staffel %1$s</string>
+    <string name="watch_next_episode">Folge %1$s</string>
+    <string name="watch_next_runtime">%1$d Min.</string>
     <string name="watch_next_blur_label">Hintergrundunschärfe für „Weiterschauen“</string>
     <string name="watch_next_blur_very_light">Sehr leicht</string>
     <string name="watch_next_blur_light">Leicht</string>
