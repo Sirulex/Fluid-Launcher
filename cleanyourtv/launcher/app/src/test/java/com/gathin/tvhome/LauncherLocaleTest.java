@@ -1,33 +1,36 @@
 package com.gathin.tvhome;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import java.util.Locale;
 
 import org.junit.Test;
 
 public class LauncherLocaleTest {
     @Test
-    public void plainTagsBecomeLocales() {
-        assertEquals("vi", LauncherLocale.parse("vi").getLanguage());
-        assertEquals("BR", LauncherLocale.parse("pt-BR").getCountry());
-        assertEquals("fil", LauncherLocale.parse(" fil ").getLanguage());
+    public void englishAndGermanFollowTheTvRegion() {
+        assertEquals(Locale.UK, LauncherLocale.forSystem(Locale.UK));
+        Locale austrianGerman = Locale.forLanguageTag("de-AT");
+        assertEquals(austrianGerman, LauncherLocale.forSystem(austrianGerman));
     }
 
     @Test
-    public void tagsWithScriptsAndExtensionsBecomeLocales() {
-        assertEquals("Latn", LauncherLocale.parse("sr-Latn").getScript());
-        assertEquals("ar", LauncherLocale.parse("ar-EG-u-nu-latn").getLanguage());
-        assertEquals("latn", LauncherLocale.parse("ar-EG-u-nu-latn").getUnicodeLocaleType("nu"));
+    public void otherSystemLanguagesFallBackToEnglish() {
+        assertEquals(Locale.ENGLISH, LauncherLocale.forSystem(Locale.FRENCH));
+        assertEquals(Locale.ENGLISH, LauncherLocale.forSystem(Locale.JAPAN));
+        assertEquals(Locale.ENGLISH, LauncherLocale.forSystem(null));
     }
 
     @Test
-    public void emptyOrMalformedTagsFollowTheTv() {
-        assertNull(LauncherLocale.parse(""));
-        assertNull(LauncherLocale.parse(null));
-        assertNull(LauncherLocale.parse("Vietnamese"));
-        assertNull(LauncherLocale.parse("vi_VN"));
-        assertNull(LauncherLocale.parse("../vi"));
-        assertNull(LauncherLocale.parse("vi-"));
-        assertNull(LauncherLocale.parse("vi--VN"));
+    public void manualLanguageOverridesTheTvLanguage() {
+        assertEquals(Locale.GERMAN, LauncherLocale.resolve(LauncherLocale.GERMAN, Locale.UK));
+        assertEquals(Locale.ENGLISH, LauncherLocale.resolve(LauncherLocale.ENGLISH, Locale.GERMANY));
+        assertEquals(Locale.UK, LauncherLocale.resolve(LauncherLocale.ENGLISH, Locale.UK));
+    }
+
+    @Test
+    public void systemChoiceKeepsTheTvLanguageAndFallback() {
+        assertEquals(Locale.GERMANY, LauncherLocale.resolve(LauncherLocale.SYSTEM, Locale.GERMANY));
+        assertEquals(Locale.ENGLISH, LauncherLocale.resolve(LauncherLocale.SYSTEM, Locale.FRENCH));
+        assertEquals(Locale.GERMANY, LauncherLocale.resolve("fr", Locale.GERMANY));
     }
 }

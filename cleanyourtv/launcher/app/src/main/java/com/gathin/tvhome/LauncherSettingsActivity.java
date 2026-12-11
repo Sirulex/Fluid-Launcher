@@ -43,6 +43,8 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
     private Switch inputsChoice;
+    private Switch mobileAppsChoice;
+    private Switch alwaysShowBlurredBackgroundChoice;
     private int columns;
     private int rowsBelowDock;
     private int watchNextBlur;
@@ -64,6 +66,7 @@ public final class LauncherSettingsActivity extends Activity {
             setResult(RESULT_OK, new Intent().putExtra(EXTRA_REORDER, true));
             finish();
         });
+        bindLanguageChoices();
         columns = config.columns;
         rowsBelowDock = config.rowsBelowDock;
         watchNextBlur = Config.watchNextBlur(choices);
@@ -109,6 +112,12 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
+        mobileAppsChoice = findViewById(R.id.mobileAppsChoice);
+        mobileAppsChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(Config.SHOW_MOBILE_APPS_KEY, mobileAppsChoice.isChecked()).apply();
+            changed();
+            refresh();
+        });
         int[] blurIds = {R.id.watchNextBlurOff, R.id.watchNextBlurVeryLight, R.id.watchNextBlurLight,
                 R.id.watchNextBlurMedium, R.id.watchNextBlurStrong};
         for (int i = 0; i < blurIds.length; i++) {
@@ -122,6 +131,13 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
+        alwaysShowBlurredBackgroundChoice = findViewById(R.id.alwaysShowBlurredBackgroundChoice);
+        alwaysShowBlurredBackgroundChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(Config.ALWAYS_SHOW_BLURRED_BACKGROUND_KEY,
+                    alwaysShowBlurredBackgroundChoice.isChecked()).apply();
+            changed();
+            refresh();
+        });
         findViewById(R.id.watchNextBlurSettings).setVisibility(config.dockRow ? View.VISIBLE : View.GONE);
         int[] clockIds = {R.id.clockSystem, R.id.clock12, R.id.clock24};
         for (int i = 0; i < clockIds.length; i++) {
@@ -187,8 +203,9 @@ public final class LauncherSettingsActivity extends Activity {
             if (!hasOnTvChoices()) return;
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY)
+                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.SHOW_MOBILE_APPS_KEY).remove(Config.CLOCK_FORMAT_KEY)
                     .remove(Config.SHOW_INPUTS_PILL_KEY).remove(Config.WATCH_NEXT_BLUR_KEY)
+                    .remove(Config.ALWAYS_SHOW_BLURRED_BACKGROUND_KEY)
                     .remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
@@ -207,8 +224,27 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         refresh();
-        if (config.launcherSettingsButton) reorderChoice.requestFocus();
-        else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+        if (state == null) {
+            if (config.launcherSettingsButton) reorderChoice.requestFocus();
+            else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+        }
+    }
+
+    private void bindLanguageChoices() {
+        String current = LauncherLocale.chosenLanguage(choices);
+        int[] ids = {R.id.languageSystem, R.id.languageGerman, R.id.languageEnglish};
+        String[] languages = {LauncherLocale.SYSTEM, LauncherLocale.GERMAN, LauncherLocale.ENGLISH};
+        for (int i = 0; i < ids.length; i++) {
+            String language = languages[i];
+            View choice = findViewById(ids[i]);
+            choice.setSelected(language.equals(current));
+            choice.setOnClickListener(v -> {
+                if (language.equals(current)) return;
+                choices.edit().putString(LauncherLocale.PREFERENCE_KEY, language).apply();
+                changed();
+                recreate();
+            });
+        }
     }
 
     private void reverseRow(TextView[] views) {
@@ -343,6 +379,8 @@ public final class LauncherSettingsActivity extends Activity {
             clockChoices[i].setSelected(CLOCK_FORMATS[i].equals(clockFormat));
         }
         inputsChoice.setChecked(showInputsPill);
+        mobileAppsChoice.setChecked(Config.showMobileApps(choices));
+        alwaysShowBlurredBackgroundChoice.setChecked(Config.alwaysShowBlurredBackground(choices));
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,
@@ -363,7 +401,8 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(Config.SHOW_INPUTS_PILL_KEY)
-                || choices.contains(Config.WATCH_NEXT_BLUR_KEY)
+                || choices.contains(Config.WATCH_NEXT_BLUR_KEY) || choices.contains(Config.SHOW_MOBILE_APPS_KEY)
+                || choices.contains(Config.ALWAYS_SHOW_BLURRED_BACKGROUND_KEY)
                 || choices.contains(OpenOnStart.KEY);
     }
 

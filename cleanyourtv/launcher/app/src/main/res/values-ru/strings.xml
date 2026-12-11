@@ -70,6 +70,7 @@
     <string name="launcher_settings">Настройки главного экрана</string>
     <string name="columns_label">Приложений в ряду</string>
     <string name="dock_opacity_label">Непрозрачность панели дока</string>
+    <string name="show_mobile_apps">Показывать мобильные приложения</string>
     <string name="rows_below_dock_label">Рядов под доком</string>
     <string name="rows_dock_only">Только док</string>
     <string name="wallpaper_label">Обои</string>

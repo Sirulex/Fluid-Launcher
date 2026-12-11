@@ -269,7 +269,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private ImageView watchNextBackdrop;
     private Bitmap watchNextArtwork;
     private boolean watchNextBackdropEnabled;
-    private boolean watchNextBackdropShown;
+    private boolean alwaysShowBlurredBackground;
+    private static final String STATE_WATCH_NEXT_BACKDROP_ID = "watchNextBackdropId";
     /** config single_row: every app in the dock's row, scrolling sideways, no grid below. */
     private boolean singleRow;
     /** The highlight springs past its target (config.xml, focus_overshoot); false goes straight there. */
@@ -705,11 +706,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         adapter.setSavedOrder(Order.ranks(savedOrder, dockApps), Order.docked(savedOrder, dockApps));
         grid.setAdapter(adapter);
         if (dockRow) {
-            int blurLevel = Config.watchNextBlur(getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE));
+            SharedPreferences choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+            int blurLevel = Config.watchNextBlur(choices);
             watchNextBackdropEnabled = blurLevel > 0;
+            alwaysShowBlurredBackground = Config.alwaysShowBlurredBackground(choices);
+            long backdropId = savedInstanceState == null ? -1
+                    : savedInstanceState.getLong(STATE_WATCH_NEXT_BACKDROP_ID, -1);
             watchNext = new WatchNextShelf(this, (FrameLayout) grid.getParent(), this::positionWatchNext,
-                    () -> firstTopButton().requestFocus(), this::focusDockBelow, this::setWatchNextBackdrop,
-                    animations && !reducedMotion, blurLevel);
+                    () -> firstTopButton().requestFocus(), this::focusDockBelow,
+                    animations && !reducedMotion, blurLevel, backdropId);
         }
 
         // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
@@ -1193,6 +1198,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getLong(Config.SETTINGS_REVISION_KEY, 0);
     }
 
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (watchNext != null) outState.putLong(STATE_WATCH_NEXT_BACKDROP_ID, watchNext.backdropId());
+    }
+
     /**
      * Only "Reorder tiles" in Launcher settings still answers with a result: Home rebuilds (the saved choices are
      * reloaded) and then enters reorder mode. Every other change is picked up in onResume through the change count.
@@ -1430,7 +1441,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (newF != null && newF.getId() == R.id.watchNextCard) onWatchNextFocused(newF);
         else if (newF == null || newF.getId() != R.id.card) {
             hideGlass();
-            if (watchNextBackdropEnabled && newF != null && !grid.hasFocus()) hideAmbientGlow();
+            if (newF != null && !grid.hasFocus()) {
+                if (watchNextBackdropEnabled) hideAmbientGlow();
+                positionWatchNext();
+            }
         }
     };
 
@@ -1844,7 +1858,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             watchNextBackdrop.setVisibility(View.GONE);
             watchNextBackdrop.setImageDrawable(null);
         } else {
-            watchNextBackdropShown = true;
             watchNextBackdrop.setVisibility(View.VISIBLE);
             BitmapDrawable next = new BitmapDrawable(getResources(), art);
             if (animations && !reducedMotion) {
@@ -2236,7 +2249,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * cinematic details above the dock stay hidden.
      */
     private void showGlowOnly(int position) {
-        setWatchNextBackdrop(null);
         stopAmbientAnimation();
         hero.animate().cancel();
         ambient.animate().cancel();
@@ -2478,14 +2490,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (watchNext == null) return;
         View focused = getCurrentFocus();
         // A lower row may already fit on screen, so focus can leave the dock without a scroll event.
-        boolean atDock = (!grid.hasFocus() || focused != null && focused.getId() == R.id.card
-                && (singleRow || lastFocused < COLUMNS))
+        boolean dockFocused = focused != null && focused.getId() == R.id.card
+                && DockSlots.inDockRow(dockRow, singleRow, lastFocused, COLUMNS);
+        boolean atDock = (!grid.hasFocus() || dockFocused)
                 && grid.computeVerticalScrollOffset() <= Math.round(8 * density);
         boolean showing = watchNext.position(grid.getWidth(), grid.getPaddingTop() - Math.round(12 * density), atDock);
         if (dockTitle && cinematic) hero.setVisibility(showing ? View.INVISIBLE : View.VISIBLE);
         if (showing && focused != null && focused.getId() == R.id.watchNextCard) onWatchNextFocused(focused);
-        else if (showing && watchNextBackdropEnabled && !watchNextBackdropShown) {
-            setWatchNextBackdrop(watchNext.firstBackdrop());
+        if (watchNextBackdropEnabled) {
+            setWatchNextBackdrop(showing || dockFocused || alwaysShowBlurredBackground ? watchNext.backdrop() : null);
         }
     }
 
@@ -2575,7 +2588,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override public void onLibraryFocused() {
         libraryFocusPending = false;
-        setWatchNextBackdrop(null);
         hideGlass();
         hideHero();
         positionWatchNext();
@@ -3963,6 +3975,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
+        // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
+        Intent info = SystemSettings.appInfo(this, pkg);
+        if (info != null) addSettingsMenuRow(rows, popup, R.string.library_app_info, () -> open(info));
         if (position < adapter.movableCount()) addSettingsMenuRow(rows, popup, R.string.tile_move, () -> {
             if (!beginReorder()) return;
             int at = adapter.positionOf(key);   // beginReorder can rebuild the tiles
@@ -3972,9 +3987,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
         });
         addSettingsMenuRow(rows, popup, R.string.library_remove_shortcut, () -> setAppOnHome(pkg, false));
-        // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
-        Intent info = SystemSettings.appInfo(this, pkg);
-        if (info != null) addSettingsMenuRow(rows, popup, R.string.library_app_info, () -> open(info));
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
         // Dock tiles sit near the bottom of the screen: open the menu above the tile when it would not fit below.

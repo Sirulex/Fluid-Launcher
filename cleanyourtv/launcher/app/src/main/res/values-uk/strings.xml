@@ -50,6 +50,7 @@
     <string name="rows_below_dock_label">Рядків під доком</string>
     <string name="rows_dock_only">Лише док</string>
     <string name="dock_opacity_label">Непрозорість панелі дока</string>
+    <string name="show_mobile_apps">Показувати мобільні застосунки</string>
     <string name="wallpaper_label">Шпалери</string>
     <string name="wallpaper_state">Шпалери: %1$s</string>
     <string name="wallpaper_none">Немає</string>

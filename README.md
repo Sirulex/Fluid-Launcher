@@ -32,7 +32,7 @@ Android-based devices. Whether it can become your default home app depends on th
 
 The Obtainium button imports Fluid Launcher and its GitHub release settings so Obtainium can check for updates.
 
-To enable Continue Watching, hold **Select** on the settings gear, choose **„Weiterschauen“ einblenden** (Show Continue Watching), and grant TV listings access. The shelf can show only entries that apps publish and the device shares. [Watch Next details](cleanyourtv/docs/watch-next.md)
+To enable Continue Watching, hold **Select** on the settings gear, choose **Show Continue Watching**, and grant TV listings access. The shelf can show only entries that apps publish and the device shares. [Watch Next details](cleanyourtv/docs/watch-next.md)
 
 ## Build Fluid Launcher
 
@@ -53,6 +53,10 @@ Pushing a new tag builds standalone APKs for **ARMv7** (`armeabi-v7a`, 32-bit) a
 **ARMv8** (`arm64-v8a`, 64-bit). GitHub Releases publishes both APKs and their SHA-256 checksums
 after the release checks pass. Both APKs use the tag as their Android version name with the leading
 `v` removed from numeric tags. A tag of `v1.3.0` displays as `1.3.0` in Android.
+
+Tags such as `v1.3.0-beta` or `v1.3.0-beta.2` publish as GitHub prereleases. Their
+`Fluid-Launcher-Beta-*.apk` files install as **Fluid Launcher Beta** (`com.sirulex.fluidlauncher.beta`)
+alongside the stable app. Android shows the full version suffix, for example `1.3.0-beta`.
 
 Increase the app's `versionCode` in [app/build.gradle](cleanyourtv/launcher/app/build.gradle)
 for each release intended to supersede the previous one.

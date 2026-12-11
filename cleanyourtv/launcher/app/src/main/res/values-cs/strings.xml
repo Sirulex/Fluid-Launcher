@@ -29,6 +29,7 @@
     <string name="rows_below_dock_label">Řádků pod dokem</string>
     <string name="rows_dock_only">Pouze lišta</string>
     <string name="dock_opacity_label">Krytí pruhu docku</string>
+    <string name="show_mobile_apps">Zobrazit mobilní aplikace</string>
     <string name="wallpaper_label">Tapeta</string>
     <string name="wallpaper_state">Tapeta: %1$s</string>
     <string name="wallpaper_none">Žádná</string>

@@ -1,32 +1,45 @@
 package com.gathin.tvhome;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
-/**
- * locale: the language the launcher shows itself in, instead of the TV's. A China-market Xiaomi offers Chinese and
- * English only, so a Vietnamese owner saw the launcher in Chinese although it is translated into Vietnamese.
- * Each activity wraps its base context here; an empty or malformed tag leaves the TV's language.
- */
+/** Chooses the launcher's locale from its own language setting or the TV's system language. */
 final class LauncherLocale {
-    // Subtags after the language, so "sr-Latn" and "ar-EG-u-nu-latn" (Arabic with Western digits) pass too.
-    private static final Pattern TAG = Pattern.compile("[a-z]{2,3}(-[A-Za-z0-9]{1,8})*");
+    static final String PREFERENCE_KEY = "launcher_language";
+    static final String SYSTEM = "system";
+    static final String GERMAN = "de";
+    static final String ENGLISH = "en";
 
     private LauncherLocale() {
     }
 
-    /** The Locale for a config tag such as "vi", "pt-BR" or "ar-EG-u-nu-latn", or null for "" or anything that is not a plain tag. */
-    static Locale parse(String tag) {
-        if (tag == null || !TAG.matcher(tag.trim()).matches()) return null;
-        return Locale.forLanguageTag(tag.trim());
+    static Locale forSystem(Locale system) {
+        return system != null && !SYSTEM.equals(supportedChoice(system.getLanguage()))
+                ? system : Locale.ENGLISH;
     }
 
-    /** base with the configured language, or base itself when locale is off. */
+    static String chosenLanguage(SharedPreferences preferences) {
+        return supportedChoice(preferences.getString(PREFERENCE_KEY, SYSTEM));
+    }
+
+    private static String supportedChoice(String choice) {
+        return GERMAN.equals(choice) || ENGLISH.equals(choice) ? choice : SYSTEM;
+    }
+
+    static Locale resolve(String choice, Locale system) {
+        String language = supportedChoice(choice);
+        if (SYSTEM.equals(language)) return forSystem(system);
+        if (system != null && language.equals(system.getLanguage())) return system;
+        return Locale.forLanguageTag(language);
+    }
+
     static Context wrap(Context base) {
-        Locale locale = parse(Config.load(base).locale);
-        if (locale == null) return base;
+        SharedPreferences preferences = base.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+        Locale system = Resources.getSystem().getConfiguration().getLocales().get(0);
+        Locale locale = resolve(preferences.getString(PREFERENCE_KEY, SYSTEM), system);
         // Formatters that take no Context (the clock's date, the lunar line) follow the default locale.
         Locale.setDefault(locale);
         Configuration c = new Configuration(base.getResources().getConfiguration());

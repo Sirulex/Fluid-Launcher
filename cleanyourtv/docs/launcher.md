@@ -62,18 +62,24 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
   restart the TV itself).
 
 **The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile or pressing the
-remote's Menu key opens **Move**, **Remove from Home** and **App info** where the firmware has that page.
+remote's Menu key opens **App info** first when the firmware provides it, followed by **Move** and
+**Remove from Home**.
 **Move** starts reordering with the selected app already picked up. An empty dock place has no menu.
 
 The launcher's own page has these rows, top to bottom:
 
 - **Reorder apps**, only with `launcher_settings_button`, the same as the menu's.
+- **Language** offers **System language**, **Deutsch**, and **English**. The choice applies to Fluid Launcher.
 - **Apps per row** offers 4, 5, 6 or 7, with 5 by default.
 - **Rows below dock** offers **Only dock** or **0 to 3** rows. **Only dock** keeps the next row
   offscreen until you press Down. The default **0** leaves a peek at that row.
 - **Dock band opacity** offers 100%, 70%, 50% or 30%, with 50% by default, when the dock is its own row
   (`dock_row`, on by default).
+- **Show mobile apps** adds apps without a TV launcher entry to Home by default. Apps without a TV banner
+  get a landscape tile based on their icon. Turn the switch off to keep TV apps and shortcuts added manually.
 - **Continue Watching background blur** ranges from **Off** to **Strong**, with **Light** by default.
+- **Always show blurred background** keeps the last selected Continue Watching artwork behind the app grid
+  when background blur is on. The switch is off by default. The dock restores that artwork either way.
 - **Clock**: **System** follows the TV's 12- or 24-hour setting; **12-hour** or **24-hour** sets the launcher's
   clocks (Home and the clock screensaver) to that, whatever the TV uses (`clock_format` in a theme).
 - **Wallpaper**: one picture from the theme's collection (or its `wallpaper.jpg`), **None**, or **Theme
@@ -84,8 +90,8 @@ The launcher's own page has these rows, top to bottom:
   and smooth ambient-colour transitions when animations are on and may use more memory.
 - **Open on start**, only with `open_on_start_choice`: Off, or an app that opens instead of Home the first
   time Home comes up after the TV starts. Once per boot, so Home and Back still reach the launcher.
-- **Follow theme (reset on-TV choices)**, which clears every choice above. Pushing or resetting a theme
-  clears them too.
+- **Follow theme (reset on-TV choices)** restores the current theme's settings. Pushing or resetting a theme
+  also clears overrides for theme settings.
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings
   page.
 
@@ -97,12 +103,15 @@ home picker.
 
 ## Languages
 
-English, German, Danish, Spanish, Latin American Spanish, Catalan, French, Russian, Serbian (Latin), Polish, Czech, Italian, Portuguese,
-Turkish, Arabic, Hebrew, Simplified Chinese, Traditional Chinese (Taiwan), Thai, Finnish, Vietnamese,
-Bangla, Indonesian, Norwegian Bokmål, Swedish, Dutch, Uzbek (Latin), Ukrainian, Korean, Asturian and Hungarian. The launcher follows the TV's language. Android 13+ can set it for the launcher
-alone: `tools/tv.py 'cmd locale set-app-locales com.gathin.tvhome --locales ca'`.
+With **System language**, Fluid Launcher follows the TV's language for English and German. Other system
+languages use English. Choose **Deutsch** or **English** in Launcher Settings to set the language manually.
+[Example on a TV set to Vietnamese](switches/locale.jpg)
 
-Hebrew mirrors the layout:
+The source also retains CleanYourTV translations for Danish, Spanish, Latin American Spanish, Catalan, French, Russian, Serbian (Latin), Polish, Czech, Italian, Portuguese,
+Turkish, Arabic, Hebrew, Simplified Chinese, Traditional Chinese (Taiwan), Thai, Finnish, Vietnamese,
+Bangla, Indonesian, Norwegian Bokmål, Swedish, Dutch, Uzbek (Latin), Ukrainian, Korean, Asturian and Hungarian.
+
+The Hebrew resources mirror the layout.
 
 - menu buttons on the left, date and clock on the right with the greeting above;
 - dock and app rows starting on the right, with matching remote navigation;

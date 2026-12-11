@@ -4,14 +4,16 @@ A launcher can show the rows other apps publish to the system's Continue watchin
 and preview channels. They live in the TV provider, behind `TvContract.WatchNextPrograms` and
 `TvContract.PreviewPrograms`.
 
-In this build, hold OK on the Settings gear and choose **„Weiterschauen“ einblenden** (Show Continue Watching). Allow TV listings
+Hold OK on the Settings gear and choose **Show Continue Watching**. Allow TV listings
 access when asked. With the dock visible, the newest published cards sit between the header and the dock.
 Press Up from the dock to reach them. Press Down from a card to focus the nearest dock app, or
 press OK to open the title in the app that published it. The cards match the on-device artwork's
 aspect ratio, with the publishing app's icon as a fallback. The selected card's title appears above
 the row. With animations enabled, the shelf fades out when you navigate below the dock and fades
 back in when you return.
-Choose **„Weiterschauen“ ausblenden** (Hide Continue Watching) from the same menu to hide it.
+The dock restores the last selected blurred artwork when you return from the app grid. Turn on
+**Always show blurred background** in Launcher Settings to keep that artwork behind the grid as well.
+Choose **Hide Continue Watching** from the gear menu to hide the shelf and its background.
 
 - **Permission:** `android.permission.READ_TV_LISTINGS`, a runtime permission. Request it with
   the normal dialog, or grant it from a shell: `pm grant <package> android.permission.READ_TV_LISTINGS`.

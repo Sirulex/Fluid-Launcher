@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Languages the launcher is translated into. Lets Android 13+ give the launcher its own language
-     (set it with "cmd locale set-app-locales", see the README), since TVs rarely offer
-     every language system-wide. -->
+<!-- Inventory of translations retained from CleanYourTV. Fluid Launcher chooses its UI language from the TV. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="nb" />

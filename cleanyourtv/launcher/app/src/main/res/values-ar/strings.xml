@@ -52,6 +52,7 @@
     <string name="launcher_settings">إعدادات المشغّل</string>
     <string name="columns_label">تطبيقات في كل صف</string>
     <string name="dock_opacity_label">عتامة شريط التطبيقات</string>
+    <string name="show_mobile_apps">عرض تطبيقات الهاتف</string>
     <string name="animations_state">الرسوم المتحركة: %1$s</string>
     <string name="advanced_effects">تأثيرات متقدمة</string>
     <string name="advanced_effects_state">تأثيرات متقدمة: %1$s</string>

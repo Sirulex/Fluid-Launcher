@@ -23,13 +23,13 @@
      language that names them itself (`values-zh-rCN`, `values-zh-rTW`, `values-vi`, `values-ko`). Keep
      `lunar_stems` at ten items and `lunar_branches` at twelve: `Lunar.java` indexes both by position,
      so a short list crashes the launcher on a TV running that language and nothing anywhere else.
-3. Add the locale to `launcher/app/src/main/res/xml/locales_config.xml`, in the tag form: a language
-   folder that is not registered there cannot be chosen for the launcher alone on Android 13+.
+3. Add the locale to the translation inventory in `launcher/locales_config.xml`,
+   using its language tag. Fluid Launcher uses English and German according to the TV's language.
 4. Add the language to the Languages list in `docs/launcher.md`, in the name that list uses, and the same
    name to the `NAMES` table in `tests/test_locales_registered.py`. That table is the only map from the
    qualifier Android reads (`sr-Latn`) to the English name the page uses ("Serbian (Latin)"), so
    `test_the_name_table_covers_every_folder` stays red until both are there: "a language has no English name
-   in this test's table". Step 3's `locales_config.xml` entry does not satisfy it.
+   in this test's table".
 5. To fix a missing string in existing locales, add it to every `values-*` folder you can, in the same order as
    the default `strings.xml`. A missing string falls back to English (`launcher/app/lint.xml`), but a new switch
    needs its strings in every locale. The other direction counts too: a string you rename or delete in
@@ -38,8 +38,8 @@
    `tests/test_string_format_arguments.py` names it once per folder, so renaming one key reds all thirty
    locales rather than one.
 6. Moving hard-coded text into resources is welcome; do not bundle unrelated build changes with it.
-7. Build the launcher, set the TV's language (Android 13+: `tools/tv.py 'cmd locale set-app-locales com.gathin.tvhome --locales <tag>'`)
-   and attach a screenshot. Right-to-left languages mirror the layout like Hebrew; `tests/test_hebrew_resources.py`
+7. Build the launcher and test English or German by changing the TV's system language.
+   The retained right-to-left layouts mirror the UI; `tests/test_hebrew_resources.py`
    checks that `layout-iw` keeps every view.
 8. Run `python3 tools/gen_tables.py` to update the language count in `GUIDE.md` and
    `tools/readme_stats.py`. Redraw `docs/stats.png` and `docs/card.jpg` with `--font Fredoka.ttf`.

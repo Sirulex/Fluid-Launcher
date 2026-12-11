@@ -1,14 +1,7 @@
-"""Every language the launcher ships is one the TV can be offered.
+"""The translation inventory and the launcher guide cover the retained resource folders.
 
-A translation is two halves. `values-*/strings.xml` is the half the launcher reads once the TV is
-already in that language; the half that lets anybody choose it is `res/xml/locales_config.xml`, which
-`android:localeConfig` in the manifest points at, because Android 13+ only offers a launcher the
-locales listed there - `docs/workflows/translation.md` step 3 says it in one line: "a language folder
-that is not registered there cannot be chosen for the launcher alone on Android 13+". Step 4 asks for
-the same language in the README's list. Neither is read by anything, so `values-da` landed with its
-strings and neither announcement (807fffee, 24 Oct): Danish ships in the APK, the README counts it in
-"28 languages", no TV can pick it for the launcher alone, and a Danish reader of the page does not
-see their own language in the list under that count.
+Fluid Launcher selects English or German from the TV's system settings. The translation
+inventory in `launcher/locales_config.xml` records the CleanYourTV languages kept in source.
 
 The set of languages is read out of the resource folders, so a language added tomorrow is covered the
 day it lands, and the folder-to-locale rule is Android's own: `de`, `zh-rCN` for a language with a
@@ -28,7 +21,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "launcher/app/src/main/res"
-CONFIG = RES / "xml/locales_config.xml"
+CONFIG = ROOT / "launcher/locales_config.xml"
 MANIFEST = ROOT / "launcher/app/src/main/AndroidManifest.xml"
 FRONT = ROOT / "docs" / "launcher.md"  # the Languages list, linked from the README
 DEFAULT = "en"
@@ -130,24 +123,19 @@ class LocaleConfigTest(unittest.TestCase):
         self.assertGreaterEqual(len(folders), 20, "no values-*/strings.xml folders were found")
         self.assertGreaterEqual(len(locales), 20, "locales_config.xml lists almost nothing")
         self.assertEqual([], unregistered(folders, locales),
-                         "these languages ship in the APK and no TV can choose them for the "
-                         "launcher alone: add them to res/xml/locales_config.xml")
+                         "add these translated languages to the inventory in launcher/locales_config.xml")
 
     def test_english_is_registered(self):
-        # values/ is the default language and carries no qualifier, so it is the one entry no folder
-        # backs; the picker needs it all the same.
+        # values/ is the English folder and carries no qualifier.
         self.assertIn(DEFAULT, registered())
 
     def test_a_registered_locale_has_a_folder(self):
         self.assertEqual([], without_a_folder(registered(), translated()),
-                         "locales_config.xml offers a language no folder translates, or one whose "
-                         "qualifier it spells differently: Android then offers a language the "
-                         "launcher falls back to English for")
+                         "the inventory lists a language without a matching resource folder")
 
-    def test_the_manifest_points_at_this_config(self):
-        # Without this line the file is read by nobody and the picker offers nothing.
+    def test_the_manifest_leaves_language_selection_to_the_tv(self):
         text = MANIFEST.read_text(encoding="utf-8")
-        self.assertIn('android:localeConfig="@xml/locales_config"', text)
+        self.assertNotIn("android:localeConfig", text)
 
     def test_the_readme_names_every_language(self):
         block = languages_block(FRONT.read_text(encoding="utf-8"))

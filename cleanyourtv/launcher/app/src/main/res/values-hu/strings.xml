@@ -40,6 +40,7 @@
     <string name="rows_below_dock_label">Sorok a kedvencek sora alatt</string>
     <string name="rows_dock_only">Csak a kedvencek</string>
     <string name="dock_opacity_label">Kedvencek sorának áttetszősége</string>
+    <string name="show_mobile_apps">Mobilalkalmazások megjelenítése</string>
     <string name="wallpaper_label">Háttérkép</string>
     <string name="wallpaper_state">Háttérkép: %1$s</string>
     <string name="wallpaper_none">Nincs</string>

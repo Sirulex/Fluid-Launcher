@@ -32,6 +32,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
+            android:text="@string/launcher_language"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/languageSystem" style="@style/SettingsColumnChoice" android:text="@string/launcher_language_system" />
+            <TextView android:id="@+id/languageGerman" style="@style/SettingsColumnChoice" android:text="@string/launcher_language_german" />
+            <TextView android:id="@+id/languageEnglish" style="@style/SettingsColumnChoice" android:text="@string/launcher_language_english" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
             android:text="@string/columns_label"
             android:textColor="#FFFFFFFF"
             android:textSize="20sp" />
@@ -93,6 +112,12 @@
             <TextView android:id="@+id/dock30" style="@style/SettingsColumnChoice" android:text="30%" />
         </LinearLayout>
 
+        <Switch
+            android:id="@+id/mobileAppsChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="18dp"
+            android:text="@string/show_mobile_apps" />
+
         <LinearLayout
             android:id="@+id/watchNextBlurSettings"
             android:layout_width="match_parent"
@@ -119,6 +144,12 @@
                 <TextView android:id="@+id/watchNextBlurMedium" style="@style/SettingsColumnChoice" android:text="@string/watch_next_blur_medium" />
                 <TextView android:id="@+id/watchNextBlurStrong" style="@style/SettingsColumnChoice" android:text="@string/watch_next_blur_strong" />
             </LinearLayout>
+
+            <Switch
+                android:id="@+id/alwaysShowBlurredBackgroundChoice"
+                style="@style/SettingsRow"
+                android:layout_marginTop="10dp"
+                android:text="@string/always_show_blurred_background" />
         </LinearLayout>
 
         <TextView

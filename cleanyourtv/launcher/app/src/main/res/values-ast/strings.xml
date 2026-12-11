@@ -33,6 +33,7 @@
     <string name="rows_below_dock_label">Fileres debaxo del dock</string>
     <string name="rows_dock_only">Solo’l dock</string>
     <string name="dock_opacity_label">Opacidá de la barra del dock</string>
+    <string name="show_mobile_apps">Amosar les aplicaciones del móvil</string>
     <string name="wallpaper_label">Fondu</string>
     <string name="wallpaper_state">Fondu: %1$s</string>
     <string name="wallpaper_none">Nengún</string>

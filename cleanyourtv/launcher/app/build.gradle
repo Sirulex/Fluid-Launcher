@@ -4,6 +4,7 @@ plugins {
 
 def releaseArmSplits = providers.gradleProperty('launcherArmSplits').map { it.toBoolean() }.getOrElse(false)
 def unsignedRelease = providers.gradleProperty('launcherUnsignedRelease').map { it.toBoolean() }.getOrElse(false)
+def prerelease = providers.gradleProperty('launcherPrerelease').map { it.toBoolean() }.getOrElse(false)
 
 android {
     namespace 'com.gathin.tvhome'
@@ -14,9 +15,13 @@ android {
         // Xiaomi: docs/devices/xiaomi-mitv-aetp0-dofus.md (com.ts.launcher).
         // ColorOS TV: docs/devices/oppo-k9-55-oppocnm632.md (com.oneplus.tv.launcher2).
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
+        if (prerelease) {
+            applicationIdSuffix '.beta'
+            resValue 'string', 'app_name', 'Fluid Launcher Beta'
+        }
         minSdk 26
         targetSdk 34
-        versionCode 15
+        versionCode 16
         versionName providers.gradleProperty('launcherVersionName').getOrElse('3.6')
     }
 

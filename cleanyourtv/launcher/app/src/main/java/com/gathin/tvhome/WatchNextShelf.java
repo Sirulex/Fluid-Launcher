@@ -75,7 +75,6 @@ final class WatchNextShelf {
     private final Runnable reposition;
     private final Runnable focusTop;
     private final Consumer<View> focusDock;
-    private final Consumer<Bitmap> showBackdrop;
     private final boolean animations;
     private final int blurLevel;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -89,6 +88,7 @@ final class WatchNextShelf {
     private boolean showEmptyNotice;
     private int generation;
     private long focusedId = -1;
+    private long backdropId;
     private Future<?> pending;
     private int sizedWidth = -1;
     private int sizedBottom;
@@ -96,14 +96,14 @@ final class WatchNextShelf {
     private boolean shelfVisible;
 
     WatchNextShelf(Activity activity, FrameLayout host, Runnable reposition, Runnable focusTop,
-                   Consumer<View> focusDock, Consumer<Bitmap> showBackdrop, boolean animations, int blurLevel) {
+                   Consumer<View> focusDock, boolean animations, int blurLevel, long backdropId) {
         this.activity = activity;
         this.reposition = reposition;
         this.focusTop = focusTop;
         this.focusDock = focusDock;
-        this.showBackdrop = showBackdrop;
         this.animations = animations;
         this.blurLevel = blurLevel;
+        this.backdropId = backdropId;
         resolver = activity.getContentResolver();
         prefs = activity.getSharedPreferences("watch_next", Activity.MODE_PRIVATE);
         shelf = new LinearLayout(activity);
@@ -177,8 +177,8 @@ final class WatchNextShelf {
         if (!enabled()) {
             cancelRefresh();
             stopObserving();
+            backdropId = -1;
             render(Collections.emptyList());
-            showBackdrop.accept(null);
             return;
         }
         if (!observing) {
@@ -345,7 +345,10 @@ final class WatchNextShelf {
                 focusedId = entry.id;
                 title.setText(entry.title);
                 title.setVisibility(View.VISIBLE);
-                showBackdrop.accept(card.backdrop);
+                if (card.backdrop != null && backdropId != entry.id) {
+                    backdropId = entry.id;
+                    reposition.run();
+                }
             } else if (focusedId == entry.id) {
                 title.setVisibility(View.INVISIBLE);
             }
@@ -429,12 +432,17 @@ final class WatchNextShelf {
         return cards.getChildAt(0).requestFocus();
     }
 
-    Bitmap firstBackdrop() {
+    long backdropId() { return backdropId; }
+
+    Bitmap backdrop() {
+        Bitmap first = null;
         for (int i = 0; i < cards.getChildCount(); i++) {
-            Bitmap backdrop = ((Card) cards.getChildAt(i).getTag()).backdrop;
-            if (backdrop != null) return backdrop;
+            Card card = (Card) cards.getChildAt(i).getTag();
+            if (card.backdrop == null) continue;
+            if (card.entry.id == backdropId) return card.backdrop;
+            if (first == null) first = card.backdrop;
         }
-        return null;
+        return first;
     }
 
     private boolean navigate(View tile, int key, KeyEvent event) {

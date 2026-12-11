@@ -36,6 +36,7 @@
     <string name="rows_below_dock_label">Rader under favoritraden</string>
     <string name="rows_dock_only">Bara favoritraden</string>
     <string name="dock_opacity_label">Favoritradens opacitet</string>
+    <string name="show_mobile_apps">Visa mobilappar</string>
     <string name="wallpaper_label">Bakgrundsbild</string>
     <string name="wallpaper_state">Bakgrundsbild: %1$s</string>
     <string name="wallpaper_none">Ingen</string>

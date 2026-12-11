@@ -39,7 +39,7 @@ subtle tint. Updating an existing app does not mark it as new.
 - Press OK on a missing app to add it to Home. Focus advances to the next missing
   app without following the new shortcut across the catalogue.
 - Press OK on a checked app to open it.
-- Hold OK for Open, Add to Home or Remove from Home, and App info. The menu uses
+- Hold OK for App info where available, then Open and Add to Home or Remove from Home. The menu uses
   the existing Inputs dropdown resources and stays over the selected card.
 - Back closes the menu first, then the library. Down from the last Home row or
   Right from the final app reaches the library pill; Up returns to the last row.
