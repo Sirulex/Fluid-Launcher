@@ -7,11 +7,12 @@ and preview channels. They live in the TV provider, behind `TvContract.WatchNext
 Hold OK on the Settings gear and choose **Show Continue Watching**. Allow TV listings
 access when asked. With the dock visible, the newest published cards sit between the header and the dock.
 Press Up from the dock to reach them. Press Down from a card to focus the nearest dock app, or
-press OK to open the title in the app that published it. **Cards** fills the dock's width when
-three or more cards are available. The selected card's title appears above the row.
+press OK to open the title in the app that published it. With three or more cards, **Cards** spans
+the dock's outer border. The selected card's title appears above the row.
 Choose **Featured** under **Continue Watching layout** to show one large image on the left and the
 title, season, episode, runtime, and short description on the right when the publishing app
-provides them. Left and Right fade between titles in place. The publishing app's icon fills in
+provides them. Left and Right fade between titles in place. The sliding marker below the image
+shows the selected position among the available entries. The publishing app's icon fills in
 when artwork is missing. With animations enabled, the shelf fades out below the dock and fades
 back in when you return.
 The dock restores the last selected blurred artwork when you return from the app grid. Turn on

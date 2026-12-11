@@ -32,8 +32,17 @@ public class WatchNextLayoutTest {
         WatchNextLayout.Featured largeFeatured = WatchNextLayout.featured(width * 2, height * 2, 2 * WatchNextLayout.gap(width * 2));
         assertEquals(smallFeatured.height() * 2, largeFeatured.height(), 1);
         assertEquals(smallFeatured.width() * 2, largeFeatured.width(), 1);
-        assertEquals(height, smallFeatured.height());
+        assertEquals(height, smallFeatured.totalHeight());
+        assertEquals(smallFeatured.indicatorHeight() * 2, largeFeatured.indicatorHeight(), 1);
         assertTrue(width - smallFeatured.width() - 2 * WatchNextLayout.gap(width) > width / 3);
+    }
+
+    @Test
+    public void shelfReservesRoomForFocusZoomOnBothSides() {
+        int width = 1128;
+        float scale = 1.025f;
+        int margin = WatchNextLayout.focusRoom(width, scale);
+        assertTrue(width + 2 * margin >= width * scale);
     }
 
     @Test

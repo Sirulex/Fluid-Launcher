@@ -68,6 +68,7 @@
     <string name="watch_next_season">Staffel %1$s</string>
     <string name="watch_next_episode">Folge %1$s</string>
     <string name="watch_next_runtime">%1$d Min.</string>
+    <string name="watch_next_position">%1$d von %2$d</string>
     <string name="watch_next_blur_label">Hintergrundunschärfe für „Weiterschauen“</string>
     <string name="watch_next_blur_very_light">Sehr leicht</string>
     <string name="watch_next_blur_light">Leicht</string>

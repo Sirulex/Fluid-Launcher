@@ -20,8 +20,14 @@ enum WatchNextLayout {
 
     static int gap(int width) { return Math.max(1, Math.round(width * 0.012f)); }
 
+    static int focusRoom(int width, float scale) {
+        return (int) Math.ceil(width * (scale - 1f) / 2f);
+    }
+
     record Cards(int height, int titleHeight, int[] widths) {}
-    record Featured(int width, int height) {}
+    record Featured(int width, int height, int indicatorHeight) {
+        int totalHeight() { return height + indicatorHeight; }
+    }
 
     static Cards cards(int width, int height, int gap, float[] aspects) {
         int contentWidth = width - gap * (aspects.length - 1);
@@ -46,7 +52,9 @@ enum WatchNextLayout {
     }
 
     static Featured featured(int width, int height, int gap) {
-        int artWidth = Math.min(Math.round((width - gap) * FEATURED_ART_SHARE), (int) (height * WIDE_ART));
-        return new Featured(artWidth, Math.min(height, Math.round(artWidth / WIDE_ART)));
+        int indicatorHeight = Math.min(gap, height / 5);
+        int artHeight = height - indicatorHeight;
+        int artWidth = Math.min(Math.round((width - gap) * FEATURED_ART_SHARE), (int) (artHeight * WIDE_ART));
+        return new Featured(artWidth, Math.min(artHeight, Math.round(artWidth / WIDE_ART)), indicatorHeight);
     }
 }

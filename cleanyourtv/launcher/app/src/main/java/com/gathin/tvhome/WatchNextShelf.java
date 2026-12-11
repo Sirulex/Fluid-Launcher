@@ -96,6 +96,7 @@ final class WatchNextShelf {
     private int sizedWidth = -1;
     private int sizedBottom;
     private int shelfHeight;
+    private int focusRoom;
     private float cardRadius;
     private boolean shelfVisible;
 
@@ -399,7 +400,8 @@ final class WatchNextShelf {
         if (card.backdrop != null) backdropId = card.entry.id;
         Metadata metadata = card.entry.metadata;
         String description = metadata == null || metadata.description == null ? "" : metadata.description.trim();
-        featured.show(drawable(card), card.art != null, card.entry.title, metadataLine(metadata), description, animate);
+        featured.show(drawable(card), card.art != null, card.entry.title, metadataLine(metadata), description,
+                index, displayed.size(), animate);
     }
 
     private String metadataLine(Metadata metadata) {
@@ -424,14 +426,17 @@ final class WatchNextShelf {
         sizedBottom = bottom;
         shelfHeight = 0;
         int gap = WatchNextLayout.gap(width);
-        // The shelf sits in the same frame as the grid, between the header and the dock's padding line.
-        int height = bottom - 2 * gap;
-        if (displayed.isEmpty() || width <= 0 || height <= 0) return;
+        if (displayed.isEmpty() || width <= 0 || bottom <= 0) return;
+        // The host clips to the shelf's layout bounds. Include the artwork's focus zoom in those bounds.
+        focusRoom = animations ? WatchNextLayout.focusRoom(width, FOCUS_SCALE) : 0;
+        shelf.setPadding(focusRoom, focusRoom, focusRoom, focusRoom);
+        int height = bottom - 2 * Math.max(gap, focusRoom);
+        if (height <= 0) return;
         cardRadius = width * 0.012f;
         if (featured != null) {
             WatchNextLayout.Featured geometry = WatchNextLayout.featured(width, height, 2 * gap);
             if (geometry.height() < width / 24) return;
-            shelfHeight = geometry.height();
+            shelfHeight = geometry.totalHeight();
             featured.size(geometry, width, 2 * gap);
             styleCard(featured.art, 0xFF17191D);
             return;
@@ -459,14 +464,17 @@ final class WatchNextShelf {
     boolean position(int left, int width, int bottom, boolean atDock) {
         if (atDock) {
             resize(width, bottom);
-            int top = Math.max(0, (bottom - shelfHeight) / 2);
+            int outerHeight = shelfHeight > 0 ? shelfHeight + 2 * focusRoom : 0;
+            int outerWidth = Math.max(0, width + 2 * focusRoom);
+            int outerLeft = left - focusRoom;
+            int top = Math.max(0, (bottom - outerHeight) / 2);
             FrameLayout.LayoutParams placement = (FrameLayout.LayoutParams) shelf.getLayoutParams();
-            if (placement.leftMargin != left || placement.topMargin != top
-                    || placement.width != width || placement.height != shelfHeight) {
-                placement.leftMargin = left;
+            if (placement.leftMargin != outerLeft || placement.topMargin != top
+                    || placement.width != outerWidth || placement.height != outerHeight) {
+                placement.leftMargin = outerLeft;
                 placement.topMargin = top;
-                placement.width = width;
-                placement.height = shelfHeight;
+                placement.width = outerWidth;
+                placement.height = outerHeight;
                 shelf.setLayoutParams(placement);
             }
         }
@@ -477,6 +485,8 @@ final class WatchNextShelf {
     }
 
     float cardRadius() { return cardRadius; }
+
+    boolean usesCardRow() { return featured == null; }
 
     private void setShelfVisible(boolean visible) {
         if (shelfVisible == visible) return;

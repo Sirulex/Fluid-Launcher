@@ -1,7 +1,10 @@
 package com.gathin.tvhome;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -15,7 +18,9 @@ import android.widget.TextView;
 /** One focused poster and a fixed details column. The two content layers fade in place. */
 final class WatchNextFeatured extends LinearLayout {
     final FrameLayout art;
+    private final LinearLayout artworkColumn;
     private final FrameLayout details;
+    private final PageIndicator indicator;
     private final ImageView[] images = new ImageView[2];
     private final Details[] pages = new Details[2];
     private int current = -1;
@@ -24,14 +29,21 @@ final class WatchNextFeatured extends LinearLayout {
         super(context);
         setOrientation(HORIZONTAL);
         setClipChildren(false);
+        artworkColumn = new LinearLayout(context);
+        artworkColumn.setOrientation(VERTICAL);
+        artworkColumn.setClipChildren(false);
+        addView(artworkColumn, new LayoutParams(0, LayoutParams.MATCH_PARENT));
+
         art = new FrameLayout(context);
         art.setId(R.id.watchNextCard);
         art.setFocusable(true);
         art.setClipToOutline(true);
-        addView(art, new LayoutParams(0, LayoutParams.MATCH_PARENT));
+        artworkColumn.addView(art, new LayoutParams(LayoutParams.MATCH_PARENT, 0));
+        indicator = new PageIndicator(context);
+        artworkColumn.addView(indicator, new LayoutParams(LayoutParams.MATCH_PARENT, 0));
 
         details = new FrameLayout(context);
-        addView(details, new LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
+        addView(details, new LayoutParams(0, 0, 1));
         for (int i = 0; i < images.length; i++) {
             ImageView image = new ImageView(context);
             image.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -48,20 +60,27 @@ final class WatchNextFeatured extends LinearLayout {
     }
 
     void size(WatchNextLayout.Featured geometry, int width, int gap) {
+        LayoutParams columnParams = (LayoutParams) artworkColumn.getLayoutParams();
+        columnParams.width = geometry.width();
+        artworkColumn.setLayoutParams(columnParams);
         LayoutParams artParams = (LayoutParams) art.getLayoutParams();
-        artParams.width = geometry.width();
+        artParams.height = geometry.height();
         art.setLayoutParams(artParams);
+        LayoutParams indicatorParams = (LayoutParams) indicator.getLayoutParams();
+        indicatorParams.height = geometry.indicatorHeight();
+        indicator.setLayoutParams(indicatorParams);
         LayoutParams detailsParams = (LayoutParams) details.getLayoutParams();
         detailsParams.leftMargin = gap;
+        detailsParams.height = geometry.height();
         details.setLayoutParams(detailsParams);
 
         int detailsWidth = width - geometry.width() - gap;
-        float heading = Math.min(geometry.height() * 0.16f, detailsWidth * 0.082f);
-        float body = Math.min(geometry.height() * 0.085f, detailsWidth * 0.055f);
-        for (Details page : pages) page.size(heading, body);
+        float heading = Math.min(geometry.height() * 0.15f, detailsWidth * 0.082f);
+        for (Details page : pages) page.size(heading, geometry.height(), detailsWidth * 0.055f);
     }
 
-    void show(Drawable artwork, boolean hasPoster, String title, String metadata, String description, boolean animate) {
+    void show(Drawable artwork, boolean hasPoster, String title, String metadata, String description,
+              int index, int count, boolean animate) {
         int next = current == 0 ? 1 : 0;
         ImageView image = images[next];
         Details page = pages[next];
@@ -75,7 +94,9 @@ final class WatchNextFeatured extends LinearLayout {
         page.metadata.setText(metadata);
         page.description.setText(description);
         page.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        art.setContentDescription(metadata.isEmpty() ? title : title + ", " + metadata);
+        String position = getContext().getString(R.string.watch_next_position, index + 1, count);
+        art.setContentDescription((metadata.isEmpty() ? title : title + ", " + metadata) + ", " + position);
+        indicator.select(index, count, animate);
         image.bringToFront();
         page.bringToFront();
 
@@ -91,6 +112,7 @@ final class WatchNextFeatured extends LinearLayout {
 
     void clear() {
         art.setContentDescription(null);
+        indicator.select(0, 0, false);
         for (int i = 0; i < images.length; i++) {
             fade(images[i], 0f, false);
             images[i].setImageDrawable(null);
@@ -109,6 +131,52 @@ final class WatchNextFeatured extends LinearLayout {
         else view.setAlpha(alpha);
     }
 
+    private static final class PageIndicator extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private ValueAnimator slide;
+        private float position;
+        private int count;
+
+        PageIndicator(Context context) {
+            super(context);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        void select(int selected, int count, boolean animate) {
+            if (slide != null) {
+                slide.cancel();
+                slide = null;
+            }
+            if (animate && this.count == count && position != selected) {
+                slide = ValueAnimator.ofFloat(position, selected);
+                slide.setDuration(190);
+                slide.addUpdateListener(value -> {
+                    position = (float) value.getAnimatedValue();
+                    invalidate();
+                });
+                slide.start();
+            } else {
+                position = selected;
+            }
+            this.count = count;
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            if (count == 0) return;
+            float radius = Math.min(getHeight() * 0.13f, getWidth() / (7f * count));
+            float spacing = 5.5f * radius;
+            float start = (getWidth() - spacing * (count - 1)) / 2f;
+            float y = getHeight() * 0.65f;
+            paint.setColor(0x66FFFFFF);
+            for (int i = 0; i < count; i++) canvas.drawCircle(start + i * spacing, y, radius, paint);
+            float active = getLayoutDirection() == LAYOUT_DIRECTION_RTL ? count - 1 - position : position;
+            float x = start + active * spacing;
+            paint.setColor(Color.WHITE);
+            canvas.drawRoundRect(x - 2f * radius, y - radius, x + 2f * radius, y + radius, radius, radius, paint);
+        }
+    }
+
     private static final class Details extends LinearLayout {
         final TextView title;
         final TextView metadata;
@@ -121,16 +189,31 @@ final class WatchNextFeatured extends LinearLayout {
             title = text(context, Color.WHITE, 2);
             title.setTypeface(UiFont.get(context, R.string.font_medium));
             metadata = text(context, 0xD9FFFFFF, 1);
-            description = text(context, 0xEBFFFFFF, 4);
+            description = text(context, 0xEBFFFFFF, 6);
             addView(title, new LayoutParams(-1, 0));
             addView(metadata, new LayoutParams(-1, 0));
             addView(description, new LayoutParams(-1, 0));
         }
 
-        void size(float heading, float body) {
-            size(title, heading, 2.4f);
-            size(metadata, body, 1.5f);
-            size(description, body, 4.8f);
+        void size(float heading, int height, float bodyLimit) {
+            title.setTextSize(TypedValue.COMPLEX_UNIT_PX, heading);
+            int headingHeight = title.getLineHeight() * title.getMaxLines();
+            int remaining = height - headingHeight;
+            int bodyLines = metadata.getMaxLines() + description.getMaxLines();
+            int lineBudget = Math.max(1, remaining / bodyLines);
+            float body = Math.min(bodyLimit, remaining / 9f);
+            description.setTextSize(TypedValue.COMPLEX_UNIT_PX, body);
+            int lineHeight = description.getLineHeight();
+            if (lineHeight > lineBudget) {
+                body *= (lineBudget - 0.5f) / lineHeight;
+                description.setTextSize(TypedValue.COMPLEX_UNIT_PX, body);
+                lineHeight = description.getLineHeight();
+            }
+            metadata.setTextSize(TypedValue.COMPLEX_UNIT_PX, body);
+            int gap = Math.max(0, Math.min(Math.round(body * 0.2f), remaining - bodyLines * lineHeight));
+            setHeight(title, headingHeight);
+            setHeight(metadata, lineHeight + gap);
+            setHeight(description, lineHeight * description.getMaxLines());
         }
 
         private static TextView text(Context context, int color, int lines) {
@@ -143,10 +226,9 @@ final class WatchNextFeatured extends LinearLayout {
             return view;
         }
 
-        private static void size(TextView view, float pixels, float lineRoom) {
-            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, pixels);
+        private static void setHeight(TextView view, int height) {
             LayoutParams params = (LayoutParams) view.getLayoutParams();
-            params.height = (int) Math.ceil(pixels * lineRoom);
+            params.height = height;
             view.setLayoutParams(params);
         }
     }

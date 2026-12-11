@@ -88,57 +88,8 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
         if (!bandVisible) return;
-        boolean any = false;
-        int cardWidth = 0;
-        for (int i = 0; i < parent.getChildCount(); i++) {
-            View child = parent.getChildAt(i);
-            int pos = parent.getChildAdapterPosition(child);
-            if (pos < 0 || (!bandAll && pos >= dockSize)) continue;
-            RecyclerView.ViewHolder vh = parent.getChildViewHolder(child);
-            View card = vh instanceof AppAdapter.Holder ? ((AppAdapter.Holder) vh).card : child.findViewById(R.id.card);
-            if (card == null) continue;
-            float l = child.getLeft() + card.getLeft();
-            float t = child.getTop() + card.getTop() + child.getTranslationY();
-            float r = l + card.getWidth();
-            float b = t + card.getHeight();
-            cardWidth = card.getWidth();
-            if (!any) {
-                rect.set(l, t, r, b);
-                any = true;
-            } else {
-                rect.union(l, t, r, b);
-            }
-        }
-        if (!any) return;
-        float pad = 14 * density;
-        // The band can only draw inside the grid, and the first and last dock tiles sit 12dp in from its
-        // edges: a full 14dp at the sides sliced the rounded ends flat (#454). Keep the sides, with the
-        // 1dp edge line, inside the grid; the top and bottom have room.
-        // 22dp at the sides (the grid's 10dp padding makes room): a focused first or last tile grows about 7dp
-        // outwards and still keeps about the band's top margin from its rounded end.
-        float sidePad = 22 * density;
-        float side = Math.max(0f, Math.min(sidePad, Math.min(rect.left, parent.getWidth() - rect.right) - density));
-        float radius = AppAdapter.cornerRadius(cardWidth, density);
-        if (evenPadding) {
-            // The same padding on all four sides, so the band's corners are concentric with the tiles' everywhere.
-            int inner = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
-            // A single row's tiles can run off the screen, so only its top limits the padding; its ends are clamped below.
-            float room = (singleRow ? rect.top : Math.min(rect.top, Math.min(rect.left, parent.getWidth() - rect.right))) - density;
-            float even = evenPaddingPx(inner, dockSize, cardWidth, room);
-            rect.inset(-even, -even);
-            radius = radiusPx(radius, even);
-        } else {
-            // dock_even_padding off: the band as before, with its fixed 26 dp corners.
-            rect.inset(singleRow ? -sidePad : -side, -pad);
-            radius = 26 * density;
-        }
-        if (singleRow) {
-            // Tiles past the screen's edge: the band stops at the grid's edge with its rounded end instead of being
-            // sliced square there.
-            rect.left = Math.max(rect.left, density);
-            rect.right = Math.min(rect.right, parent.getWidth() - density);
-        }
-        rect.bottom += namesRoom;
+        float radius = measureBand(parent, rect);
+        if (rect.isEmpty()) return;
         if (lightGlass && (rect.top != shaderTop || rect.bottom != shaderBottom)) {
             // The pills' glass (pill_bg: white, 18% fading to 8%), a little fainter over this much larger area.
             band.setShader(new LinearGradient(0, rect.top, 0, rect.bottom, 0x24FFFFFF, 0x0DFFFFFF,
@@ -148,5 +99,67 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         }
         c.drawRoundRect(rect, radius, radius, band);
         c.drawRoundRect(rect, radius, radius, edge);
+    }
+
+    /** Measures the visible outline so shelves above the dock can share its horizontal edges. */
+    boolean outerBandBounds(RecyclerView parent, RectF bounds) {
+        if (!bandVisible) return false;
+        measureBand(parent, bounds);
+        if (bounds.isEmpty()) return false;
+        float halfStroke = edge.getStrokeWidth() / 2f;
+        bounds.inset(-halfStroke, -halfStroke);
+        bounds.left = Math.max(0f, bounds.left);
+        bounds.right = Math.min(parent.getWidth(), bounds.right);
+        return !bounds.isEmpty();
+    }
+
+    private float measureBand(RecyclerView parent, RectF bounds) {
+        bounds.setEmpty();
+        int cardWidth = 0;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            int pos = parent.getChildAdapterPosition(child);
+            if (pos < 0 || (!bandAll && pos >= dockSize)) continue;
+            RecyclerView.ViewHolder vh = parent.getChildViewHolder(child);
+            View card = vh instanceof AppAdapter.Holder ? ((AppAdapter.Holder) vh).card : child.findViewById(R.id.card);
+            if (card == null || card.getWidth() == 0 || card.getHeight() == 0) continue;
+            float l = child.getLeft() + card.getLeft();
+            float t = child.getTop() + card.getTop() + child.getTranslationY();
+            float r = l + card.getWidth();
+            float b = t + card.getHeight();
+            cardWidth = card.getWidth();
+            bounds.union(l, t, r, b);
+        }
+        if (bounds.isEmpty()) return 0f;
+        float pad = 14 * density;
+        // The band can only draw inside the grid, and the first and last dock tiles sit 12dp in from its
+        // edges: a full 14dp at the sides sliced the rounded ends flat (#454). Keep the sides, with the
+        // 1dp edge line, inside the grid; the top and bottom have room.
+        // 22dp at the sides (the grid's 10dp padding makes room): a focused first or last tile grows about 7dp
+        // outwards and still keeps about the band's top margin from its rounded end.
+        float sidePad = 22 * density;
+        float side = Math.max(0f, Math.min(sidePad, Math.min(bounds.left, parent.getWidth() - bounds.right) - density));
+        float radius = AppAdapter.cornerRadius(cardWidth, density);
+        if (evenPadding) {
+            // The same padding on all four sides, so the band's corners are concentric with the tiles' everywhere.
+            int inner = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
+            // A single row's tiles can run off the screen, so only its top limits the padding; its ends are clamped below.
+            float room = (singleRow ? bounds.top : Math.min(bounds.top, Math.min(bounds.left, parent.getWidth() - bounds.right))) - density;
+            float even = evenPaddingPx(inner, dockSize, cardWidth, room);
+            bounds.inset(-even, -even);
+            radius = radiusPx(radius, even);
+        } else {
+            // dock_even_padding off: the band as before, with its fixed 26 dp corners.
+            bounds.inset(singleRow ? -sidePad : -side, -pad);
+            radius = 26 * density;
+        }
+        if (singleRow) {
+            // Tiles past the screen's edge: the band stops at the grid's edge with its rounded end instead of being
+            // sliced square there.
+            bounds.left = Math.max(bounds.left, density);
+            bounds.right = Math.min(bounds.right, parent.getWidth() - density);
+        }
+        bounds.bottom += namesRoom;
+        return radius;
     }
 }

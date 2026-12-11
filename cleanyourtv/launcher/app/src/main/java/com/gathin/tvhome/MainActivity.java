@@ -25,6 +25,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
@@ -247,6 +248,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean glassShown;
     private boolean glassOverWatchNext;
     private final Rect tileRect = new Rect();
+    private final RectF watchNextDockBounds = new RectF();
     private final Rect revealRect = new Rect();
     // Static so they survive the activity being destroyed while another app is open (low-memory TVs,
     // or Developer options → "Don't keep activities"); they only reset when the process dies.
@@ -266,6 +268,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean dockRow;
     private boolean dockTitle;
     private WatchNextShelf watchNext;
+    private DockDecoration dockDecoration;
     private ImageView watchNextBackdrop;
     private Bitmap watchNextArtwork;
     private boolean watchNextBackdropEnabled;
@@ -691,8 +694,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             public void onChildViewDetachedFromWindow(@NonNull View v) {
             }
         });
-        if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
-                singleRow, cfg.dockBandAll));
+        if (dockRow) {
+            dockDecoration = new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity,
+                    cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand, singleRow, cfg.dockBandAll);
+            grid.addItemDecoration(dockDecoration);
+        }
         if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
         // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).
         if (animations && !reducedMotion) {
@@ -2496,7 +2502,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 && grid.computeVerticalScrollOffset() <= Math.round(8 * density);
         int left = grid.getPaddingLeft();
         int right = grid.getWidth() - grid.getPaddingRight();
-        if (atDock) {
+        if (atDock && watchNext.usesCardRow() && dockDecoration.outerBandBounds(grid, watchNextDockBounds)) {
+            left = Math.round(watchNextDockBounds.left);
+            right = Math.round(watchNextDockBounds.right);
+        } else if (atDock) {
             // Use the dock's measured tile edges, excluding focus transforms and horizontal overflow.
             int tileLeft = right;
             int tileRight = left;
