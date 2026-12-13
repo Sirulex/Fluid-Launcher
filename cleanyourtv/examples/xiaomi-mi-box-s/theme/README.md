@@ -5,7 +5,7 @@ photos, an app library button, one stats line under the clock and calmer motion.
 `config.json`: no launcher code changes and no pictures are shipped. "LumiFlow" is just this folder's
 name, not a registered brand.
 
-![LumiFlow on a Mi Box S: glass dock, a darkened photo, stats line](../../../docs/devices/xiaomi-mi-box-s-lumiflow.jpg)
+![LumiFlow on a Mi Box S: glass dock, a darkened photo, stats line](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/xiaomi-mi-box-s-lumiflow.jpg)
 
 *A screenshot from the TV. The Wi-Fi network name is blurred. The picture behind it is the owner's own photo and is not included; more screenshots are in [the Mi Box guide](../../../docs/devices/xiaomi-mi-box-s.md).*
 

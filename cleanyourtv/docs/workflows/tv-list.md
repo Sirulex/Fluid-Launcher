@@ -67,9 +67,7 @@
    `readme_os` field supports older short TV tables.
    `tests/test_examples.py` checks the file.
 5. The maintainer runs `tools/gen_tables.py` after merging to update the table in `examples/README.md`,
-   the brand grid and card counts in `GUIDE.md`, and `tools/readme_stats.py`. Update the TV and brand
-   counts in the guide's press paragraph at the same time. `tests/test_press_counts.py` compares that
-   paragraph with the card's alt text.
+   the brand grid and language count in `GUIDE.md`.
 6. A `README.md` for TV-specific notes and a `config.json` with the dock are welcome in the folder. So is a
    picture, while a page shows it: a screenshot left beside the list that no page links is one a reader never
    sees, and `tests/test_example_pictures_linked.py` names every one of them
@@ -136,5 +134,5 @@ row should say something new, change the folder's `tv.json`, not the tables.
 Then run the tests with the checkout's venv: `tools/venv/bin/python -m unittest discover -s tests -v`.
 [the guide's build instructions](../../GUIDE.md) builds it, and it is where `tools/requirements.txt` puts the
 `adb_shell` the suite imports - under the system `python3` those checks skip and the run still says OK. The
-picture, card and wallpaper checks need Pillow as well: `tools/requirements-perf.txt` adds it, and without it
+picture and wallpaper checks need Pillow as well: `tools/requirements-perf.txt` adds it, and without it
 they are reported as skips, not failures.

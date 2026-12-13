@@ -64,11 +64,11 @@ was changed. The theme is [`examples/xiaomi-mi-box-s/theme/`](../../examples/xia
 
 The result, photographed from the TV itself. LumiFlow rotates the owner's own photos, shuffled, one a minute:
 
-| ![LumiFlow with a cloudy sky: glass dock, stats line under the clock](xiaomi-mi-box-s-lumiflow.jpg) | ![LumiFlow with a monastery photo](xiaomi-mi-box-s-lumiflow-monastery.jpg) | ![LumiFlow with a rider on a lake road](xiaomi-mi-box-s-lumiflow-rider.jpg) |
+| ![LumiFlow with a cloudy sky: glass dock, stats line under the clock](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/xiaomi-mi-box-s-lumiflow.jpg) | ![LumiFlow with a monastery photo](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/xiaomi-mi-box-s-lumiflow-monastery.jpg) | ![LumiFlow with a rider on a lake road](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/xiaomi-mi-box-s-lumiflow-rider.jpg) |
 |---|---|---|
 | *LumiFlow: glass dock, stats line, a darkened photo* | *The next photo in the rotation* | *And the next (greeting name differs: shot before it was renamed)* |
 
-| ![The same Home with no wallpaper](xiaomi-mi-box-s-plain-home.jpg) | ![The launcher's Clock screensaver](xiaomi-mi-box-s-clock-screensaver.jpg) |
+| ![The same Home with no wallpaper](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/xiaomi-mi-box-s-plain-home.jpg) | ![The launcher's Clock screensaver](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/xiaomi-mi-box-s-clock-screensaver.jpg) |
 |---|---|
 | *The same Home with no wallpaper* | *Clock screensaver (time and date, no pictures)* |
 

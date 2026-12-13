@@ -4,8 +4,8 @@ Every list PR used to add rows to the same two tables, so each merge made the ot
 Now a PR adds only its folder and the script writes the rows. These tests run it on this repository (running
 it twice changes nothing, the tables come out in the same alphabetical order, the brand grid counts every
 folder once) and on small trees written here (a new folder gets its rows, the brand grid and the brands under
-it come out right, a README without a table is fine, a bad tv.json is refused, a --font path given from
-another folder reaches the card scripts, an old-style PR's rows become a tv.json).
+it come out right, a README without a table is fine, a bad tv.json is refused, and an
+old-style PR's rows become a tv.json).
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
@@ -13,8 +13,6 @@ import io
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -26,14 +24,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "tools"))
 import gen_tables  # noqa: E402  (needs tools/ on the path first)
-from test_card_font_argument import shadow_dir  # noqa: E402  (a PIL that cannot be imported)
 
 START = "<!-- {}:start: generated -->"
 END = "<!-- {}:end -->"
 
 README = f"""# Title
 
-![card](docs/card.jpg "2 TV models · 2 brands · 2 languages · 1 KB launcher")
+2 TV models · 2 brands · 2 languages
 
 | **2 languages** | yes |
 
@@ -72,17 +69,12 @@ EXAMPLES = f"""# Examples
 Notes for models that have no tested list yet: hand-written.
 """
 
-STATS = 'STATS = [("2", "TV MODELS"), ("2", "BRANDS"), ("2", "LANGUAGES"), ("1 KB", "LAUNCHER")]\n'
-
-
 def tree(tmp, lists):
-    """A small repository: the three files the script writes parts of, and one folder per (name, tv.json)."""
+    """A small repository: the two pages the script updates, and one folder per (name, tv.json)."""
     root = Path(tmp)
     (root / "examples").mkdir()
-    (root / "tools").mkdir()
     (root / "GUIDE.md").write_text(README, encoding="utf-8")
     (root / "examples" / "README.md").write_text(EXAMPLES, encoding="utf-8")
-    (root / "tools" / "readme_stats.py").write_text(STATS, encoding="utf-8")
     for lang in ("de", "fr"):
         (root / f"launcher/app/src/main/res/values-{lang}").mkdir(parents=True)
         (root / f"launcher/app/src/main/res/values-{lang}/strings.xml").write_text("<resources/>\n")
@@ -160,7 +152,7 @@ class ThisRepositoryTest(unittest.TestCase):
         projector_lists = sum(1 for _, d in entries if d["brand"] in names)
         self.assertEqual(sum(n for _, _, n in top) + sum(bold) + len(plain) + projector_lists, len(entries))
         brands = len(top) + len(bold) + len(plain) + len(names)
-        self.assertIn(f"{len(entries)} TV models · {brands} brands · ", readme)
+        self.assertIn(f"{len(entries)} TV models · {brands} brands · {gen_tables.languages(ROOT)} languages", readme)
         self.assertEqual(summary, f"<summary>+{len(bold) + len(plain)} more brands and "
                                   f"{len(names)} projector brands</summary>")
 
@@ -225,10 +217,8 @@ class GeneratorTest(unittest.TestCase):
             self.assertEqual(section(readme, "tv-brands"), GRID_HEAD + [
                 "| [TCL](https://cleanyour.tv/tvs?q=TCL) · 2 | [Sony](https://cleanyour.tv/tvs?q=Sony) · 1 "
                 "|  |  |  |  |"])
-            self.assertIn('"3 TV models · 2 brands · 3 languages · 1 KB launcher"', readme)
+            self.assertIn("3 TV models · 2 brands · 3 languages", readme)
             self.assertIn("| **3 languages** | yes |", readme)
-            self.assertIn('("3", "TV MODELS"), ("2", "BRANDS"), ("3", "LANGUAGES")',
-                          (root / "tools/readme_stats.py").read_text(encoding="utf-8"))
             self.assertTrue(readme.endswith("Hand-written text stays.\n"))
             self.assertTrue(examples.endswith("Notes for models that have no tested list yet: hand-written.\n"))
 
@@ -390,7 +380,7 @@ class GeneratorTest(unittest.TestCase):
                 data[key] = f"X [note]({target})"
                 root = tree(tmp, [("x-1", data)])
                 (root / "examples" / target).write_text("Not the URL's decoded target.\n", encoding="utf-8")
-                pages = [root / "GUIDE.md", root / "examples/README.md", root / "tools/readme_stats.py"]
+                pages = [root / "GUIDE.md", root / "examples/README.md"]
                 before = [p.read_bytes() for p in pages]
                 code, output = run(root)
                 self.assertEqual(code, 2)
@@ -428,30 +418,6 @@ class GeneratorTest(unittest.TestCase):
             (root / "examples/README.md").write_text("# Examples\n", encoding="utf-8")
             with self.assertRaisesRegex(gen_tables.Problem, "tv-table:start"):
                 gen_tables.render(root)
-
-
-class FontTest(unittest.TestCase):
-    def test_a_font_path_from_another_folder_reaches_the_card_scripts(self):
-        # --font is checked from where the script is run, and the card scripts run in the checkout.
-        with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "repo").mkdir()
-            root = tree(Path(tmp) / "repo", [("tcl-a", tv("TCL A", "TCL"))])
-            # The real script, whose counts this tree changes, so --font hands it the font. It publishes
-            # through tools/picture_file.py, imported from beside it.
-            shutil.copy(ROOT / "tools" / "readme_stats.py", root / "tools" / "readme_stats.py")
-            shutil.copy(ROOT / "tools" / "picture_file.py", root / "tools" / "picture_file.py")
-            # A checkout has docs/, where the picture goes: the script names the folder it cannot find.
-            (root / "docs").mkdir()
-            caller = Path(tmp) / "caller"
-            caller.mkdir()
-            (caller / "Fredoka.ttf").write_bytes(b"")
-            (Path(tmp) / "no-pillow").mkdir()
-            env = dict(os.environ, PYTHONPATH=shadow_dir(Path(tmp) / "no-pillow"))
-            done = subprocess.run([sys.executable, str(ROOT / "tools" / "gen_tables.py"), "--root", str(root),
-                                   "--font", "Fredoka.ttf"], cwd=caller, env=env, capture_output=True, text=True)
-        self.assertNotIn("cannot open the font at", done.stderr, "the card script looked for the font in the checkout")
-        # Pillow is hidden, so the script stops at its Pillow line: it got past the font.
-        self.assertIn("needs Pillow", done.stderr, done.stderr)
 
 
 class AdoptTest(unittest.TestCase):

@@ -107,7 +107,7 @@ home picker.
 
 With **System language**, Fluid Launcher follows the TV's language for English and German. Other system
 languages use English. Choose **Deutsch** or **English** in Launcher Settings to set the language manually.
-[Example on a TV set to Vietnamese](switches/locale.jpg)
+[Example on a TV set to Vietnamese](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/switches/locale.jpg)
 
 The source also retains CleanYourTV translations for Danish, Spanish, Latin American Spanish, Catalan, French, Russian, Serbian (Latin), Polish, Czech, Italian, Portuguese,
 Turkish, Arabic, Hebrew, Simplified Chinese, Traditional Chinese (Taiwan), Thai, Finnish, Vietnamese,
@@ -120,9 +120,9 @@ The Hebrew resources mirror the layout.
 - the input selector's icons and labels on the right;
 - dates with the month prefix ב (for example, 19 באוקטובר).
 
-| ![Hebrew Home: the buttons on the left, the greeting, clock and date on the right](hebrew-home.png) | ![Dock and grid: both rows start on the right](hebrew-apps.png) |
+| ![Hebrew Home: the buttons on the left, the greeting, clock and date on the right](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/hebrew-home.png) | ![Dock and grid: both rows start on the right](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/hebrew-apps.png) |
 |---|---|
-| ![The Inputs menu: source names and icons on the right, what is not connected on the left](hebrew-inputs.png) | ![The Clock screensaver, the date under the time, right of centre](hebrew-screensaver.png) |
+| ![The Inputs menu: source names and icons on the right, what is not connected on the left](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/hebrew-inputs.png) | ![The Clock screensaver, the date under the time, right of centre](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/hebrew-screensaver.png) |
 
 The Clock screensaver right-aligns its date and time. Russian covers every screen, including race
 weekends, festival greetings and the Shamsi date. Other languages keep their original layouts.

@@ -1,12 +1,5 @@
 """Publish a picture the way `img.save(path)` cannot: encode it beside the file, then rename it into place.
 
-The three scripts that draw the README card - `tools/readme_stats.py`, `tools/readme_featured.py` and
-`tools/readme_card.py` - each ended with `img.save(OUT, ...)`, and Pillow opens the destination before it
-encodes, so a full disk, a failing encoder or a file it may not rewrite left whatever had been written
-under the name the repository ships the picture at. `docs/stats.png` cut short is not only a broken card:
-`tools/readme_card.py` loads that file to stack the card, so the card cannot be redrawn until the picture
-is restored from git. The run still said "Nothing was written."
-
 `save()` is the shape `tools/scenes_wallpapers.py`, `tools/blocky_wallpapers.py` and
 `tools/wallpaper_prep.py` settled on for a picture that must survive a failed write:
 

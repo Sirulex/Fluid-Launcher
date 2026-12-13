@@ -5,7 +5,7 @@ Realtek `rtd2851m`, software `V8-T851MGL-0001103`, fingerprint
 `HAAM/HAAM/R4:11/RTT7.221026.001/3172:user/release-keys`.
 These are launcher-routing observations, not a debloat list or firmware compatibility claim.
 
-![Inputs menu on the tested HAAM R4](haam-r4-inputs.png)
+![Inputs menu on the tested HAAM R4](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/haam-r4-inputs.png)
 
 ## Several tuners, one Live TV app
 

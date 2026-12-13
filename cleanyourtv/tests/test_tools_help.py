@@ -18,14 +18,7 @@ behaviour, where `-h`/`--help` is read before the address is judged and so print
 keeps exit 2 (the run cannot say anything about the port). That is the maintainer's decision, not a
 shape to copy or to overrule from here.
 
-The one module that is a library rather than a script - picture_file.py, imported by the tools and by
-gen_tables.py, run by nothing - is left out too: it takes no command line, so there is no note to
-answer. The three card scripts were in that list and are not libraries: readme_stats.py and
-readme_card.py take `[--halloween] <font> <out>` and readme_featured.py takes `<font> <out>`
-(docs/workflows/press.md prints the line, and gen_tables.py runs them as processes). Each read the
-word as the font instead - "cannot open the font at --help", with the usage line on stderr - and
-answered 1, the status each of them gives a run that wrote nothing, so they are read here with the
-rest.
+Library modules have no command line and are excluded from the help checks.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
@@ -42,9 +35,6 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 # Imported by other tools, run by none of them: no command line, so no --help to answer.
 LIBRARY = {"picture_file.py"}
-# The three card scripts the sweep used to call libraries: each takes `<font> <out>` and is run as a
-# process by gen_tables.py, so a help word is a reader asking for the usage line, not a font path.
-CARD = {"readme_stats.py", "readme_card.py", "readme_featured.py"}
 # Pinned at 2 by tests/test_adb_closed_address_words.py, which says why; see the module docstring.
 EXCLUDED = {"adb-closed.py"}
 # The four this rule was written for.
@@ -102,14 +92,10 @@ class EveryToolsScriptTest(unittest.TestCase):
         self.assertEqual([], [problem for problem in problems if problem])
 
     def test_the_sweep_reads_the_scripts_it_is_meant_to(self):
-        """A glob that answered nothing, or that grew to skip the folder, would leave the test above
-        green and empty. The folder holds 24 scripts with a command line: twenty-three are read here -
-        the sixteen that already answered this way, the four this rule was written for and the three
-        card scripts - and adb-closed.py is pinned in tests/test_adb_closed_address_words.py."""
+        """Ensure the sweep still covers the tools with a command line."""
         read = {path.name for path in scripts(TOOLS)}
-        self.assertGreaterEqual(len(read), 23, sorted(read))
+        self.assertGreaterEqual(len(read), 20, sorted(read))
         self.assertTrue(FIXED <= read, FIXED - read)
-        self.assertTrue(CARD <= read, CARD - read)
         self.assertIn("tv.py", read)
         # And the exclusions are exclusions, not an empty folder: the one library is in tools/ and is
         # not read here.

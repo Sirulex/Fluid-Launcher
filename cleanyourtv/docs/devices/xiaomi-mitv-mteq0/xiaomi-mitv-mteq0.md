@@ -40,4 +40,4 @@ Its Account & Security page is also reachable directly:
 - ADB stays enabled across standby; the port needs about 8 seconds to come back after a wake.
 - The voice remote's "open settings" opens Xiaomi's own settings app, not the AOSP one.
 
-![Xiaomi's native settings main page](native-settings.png)
+![Xiaomi's native settings main page](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/xiaomi-mitv-mteq0/native-settings.png)

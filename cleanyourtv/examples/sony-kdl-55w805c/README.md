@@ -10,7 +10,7 @@ and the four changes in [`docs/devices/mtek-mk32cs1nb.md`](../../docs/devices/mt
 desugaring, and guards around `getChangedPackages`, `Resources.getFont`, `Files.readAllLines` and
 `Bitmap.Config.HARDWARE`. `testReleaseUnitTest`, `lintRelease` (no NewApi errors) and `assembleRelease` pass;
 the APK is about 715 KB. This Android 7 port stays a local build (the
-[`cleanyourtv-legacy`](../../SHOWCASE.md) fork does the same for this platform).
+[`cleanyourtv-legacy`](https://github.com/Gathin23/cleanyourtv/blob/b3ba652f81ef752d45ac93a950dd9256a09b3ada/SHOWCASE.md) fork does the same for this platform).
 
 - Home, the Home key, the D-pad from every edge, Inputs to HDMI 1 and themes work.
 - D-pad along the dock: median frame 5 ms and about 15 % janky frames, the same on Aurora, Minimal and the

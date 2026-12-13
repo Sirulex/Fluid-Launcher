@@ -1,10 +1,9 @@
-"""tools/gen_tables.py refuses a path it cannot read instead of dying in a traceback, the way it refuses a font.
+"""tools/gen_tables.py refuses a path it cannot read.
 
 Exit 1 is what main's "README tables" job reads as "the tables are out of date", so the run that never read a
 byte must not come back as 1: `--root` on a folder that is not a checkout, and `--adopt` on a patch that is not
 there, both ended in a FileNotFoundError traceback - exit 1 - before, which is the same answer a stale GUIDE.md
-gives. The script's own docstring names 2 for "what it was given cannot be read", and `--font` on a path that is
-not there already exits 2 through ap.error, so this is one rule applied to its other two paths.
+gives. The tool uses exit 2 when an input cannot be read.
 
 Path checks run the real script in a subprocess, since the exit status and the line on stderr are what a
 maintainer sees. Metadata read failures are injected at the file read so they work across platforms; the trees
@@ -40,35 +39,8 @@ def run(*args, cwd=None):
 
 
 def valid(tmp):
-    """The small checkout tests/test_gen_tables.py builds: examples/ with two folders and the three files."""
+    """The small checkout tests/test_gen_tables.py builds: examples/ with two folders and the two pages."""
     return tree(tmp, [("tcl-a", tv("TCL A", "TCL")), ("sony-b", tv("Sony B", "Sony"))])
-
-
-class FontTest(unittest.TestCase):
-    def test_an_empty_font_is_refused_before_writing_tables_or_adopting_metadata(self):
-        # An unset shell variable in --font "$FONT" is an explicit unusable path, not an omitted option.
-        for mode in ("rewrite", "check", "adopt"):
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
-                root = valid(tmp)
-                args = ["--root", str(root), "--font", ""]
-                if mode == "adopt":
-                    add(root, "tcl-d", None)
-                    patch = root / "pr.diff"
-                    patch.write_text("| `tcl-d/` | TCL D | Android TV 11 | ads off |\n", encoding="utf-8")
-                    args += ["--adopt", str(patch)]
-                else:
-                    add(root, "tcl-c", tv("TCL C", "TCL"))
-                    if mode == "check":
-                        args += ["--check"]
-                before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
-                code, out, err = run(*args, cwd=root)
-                after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
-                self.assertEqual(after, before, "a refused font must not publish tables or metadata")
-                self.assertEqual(code, 2, err)
-                self.assertEqual(out, "")
-                self.assertIn("font", err)
-                self.assertIn("''", err)
-                self.assertNotIn("Traceback", err)
 
 
 class RootTest(unittest.TestCase):
@@ -141,7 +113,7 @@ class RootTest(unittest.TestCase):
             root.mkdir()
             code, out, err = run("--root", str(root), "--check")
             self.assertEqual(code, 2, err)
-            for name in ("examples/", "GUIDE.md", "examples/README.md", "tools/readme_stats.py"):
+            for name in ("examples/", "GUIDE.md", "examples/README.md"):
                 with self.subTest(missing=name):
                     self.assertIn(name, err)
             self.assertEqual(out, "")
@@ -149,13 +121,13 @@ class RootTest(unittest.TestCase):
     def test_one_missing_file_is_named_and_the_others_are_not(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = valid(tmp)
-            (root / "tools" / "readme_stats.py").unlink()
+            (root / "examples" / "README.md").unlink()
             code, out, err = run("--root", str(root), "--check")
             self.assertEqual(code, 2, err)
-            self.assertIn("no tools/readme_stats.py in it", err)
-            # The other four paths must not be named as missing: pin the phrase, not a bare "examples/",
+            self.assertIn("no examples/README.md in it", err)
+            # The other paths must not be named as missing: pin the phrase, not a bare "examples/",
             # since the line also carries the root, whose path a runner could one day spell with it.
-            self.assertNotIn("no examples/", err)
+            self.assertNotIn("no examples/ in it", err)
 
     def test_a_refused_root_is_never_the_out_of_date_exit(self):
         # The one thing a weekly job and the README-tables job both read as a real finding.

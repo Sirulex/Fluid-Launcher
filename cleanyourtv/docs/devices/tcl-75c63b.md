@@ -5,7 +5,7 @@ Checked on a real TV in one session on 2026-10-20, using upstream
 This is not a tested debloat list: no general telemetry/preload removal or
 several-day regression test was performed.
 
-![Reference launcher on the tested TCL](tcl-75c63b-home.png)
+![Reference launcher on the tested TCL](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/tcl-75c63b-home.png)
 
 ## Identify the firmware, not just the generic model name
 

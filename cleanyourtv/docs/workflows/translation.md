@@ -41,12 +41,11 @@
 7. Build the launcher and test English or German by changing the TV's system language.
    The retained right-to-left layouts mirror the UI; `tests/test_hebrew_resources.py`
    checks that `layout-iw` keeps every view.
-8. Run `python3 tools/gen_tables.py` to update the language count in `GUIDE.md` and
-   `tools/readme_stats.py`. Redraw `docs/stats.png` and `docs/card.jpg` with `--font Fredoka.ttf`.
+8. Run `python3 tools/gen_tables.py` to update the language count in `GUIDE.md`.
    `tests/test_readme_language_count.py` checks the language count in the guide.
 
 Then run the tests with the checkout's venv: `tools/venv/bin/python -m unittest discover -s tests -v`.
 [the guide's build instructions](../../GUIDE.md) builds it, and it is where `tools/requirements.txt` puts the
 `adb_shell` the suite imports - under the system `python3` those checks skip and the run still says OK. The
-picture, card and wallpaper checks need Pillow as well: `tools/requirements-perf.txt` adds it, and without it
+picture and wallpaper checks need Pillow as well: `tools/requirements-perf.txt` adds it, and without it
 they are reported as skips, not failures.

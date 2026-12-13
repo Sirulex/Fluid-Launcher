@@ -75,7 +75,6 @@ share their TV's list afterwards, follow [`docs/workflows/tv-list.md`](docs/work
 | `GUIDE.md` | Front page, with the brand grid (generated from `examples/*/tv.json` by `tools/gen_tables.py`) and the Tools table. Longer guides it links live in `docs/`: `launcher.md`, `restore.md`, `firmware-updates.md`, `privacy.md` and `faq.md`. |
 | `CONTRIBUTING.md` | The contributor guide for people. "Where does my idea go?" is the routing table. |
 | `SECURITY.md` | Private vulnerability reporting. |
-| `SHOWCASE.md` | Projects built on this repo that live in their own repositories. |
 | `CODE_OF_CONDUCT.md` | Includes the rule against publishing device identifiers, Wi-Fi names and IPs. |
 | `examples/` | One folder per tested TV model: `debloat.txt`, `tv.json` (its row in the TV tables), sometimes a `README.md` and a `config.json`. Indexed in `examples/README.md`, whose table is generated too. |
 | `docs/` | `docs/TROUBLESHOOTING.md`, the module-card contract (`docs/modules.md`), `docs/devices/` for models with notes but no tested list, and the [workflows](#workflows). |
@@ -83,9 +82,8 @@ share their TV's list afterwards, follow [`docs/workflows/tv-list.md`](docs/work
 | `themes/` | One folder per theme: `config.json`, a required `screenshot.jpg`, optional wallpapers. Keys are documented in `themes/README.md`. |
 | `addons/` | Optional module-card apps, each its own Gradle project, never built into the launcher. |
 | `tools/` | The ADB client (`tv.py`) and the scripts, listed in the README's Tools table. Shell scripts have PowerShell twins. Each script's usage is in its first lines, and the larger ones have a guide beside them (`tools/*.md`): read it before running the script. |
-| `tests/` | Python `unittest` suite: list format, README tables, press counts, themes, add-ons, the Home guard and the tools against fake TVs. |
-| `.github/workflows/` | `ci.yml` (tests and launcher build), `addons.yml`, `maintainer-bot.yml`. |
-| `.github/maintainer/MAINTAINER.md` | The review policy the maintainer and the PR bot apply. |
+| `tests/` | Python `unittest` suite: list format, README tables, themes, add-ons, the Home guard and the tools against fake TVs. |
+| `.github/workflows/` | `ci.yml` (tests and launcher build), `addons.yml`. |
 | `.github/pull_request_template.md` | The PR checklist. Fill it in. |
 
 ## Where a change goes
@@ -98,12 +96,10 @@ The core stays small on purpose. Pick the smallest home that fits (CONTRIBUTING,
 | A small launcher switch that is off by default | A pull request here: see [`docs/workflows/launcher-switch.md`](docs/workflows/launcher-switch.md) |
 | A new look: colours, wallpaper, dock, columns, that existing config keys can carry | `themes/<name>/` |
 | A widget or tile that can be its own small app | `addons/<name>/`, as a module card that never touches `launcher/` |
-| A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access, Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
+| A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access, Fire TV Home takeover, a changed default for every TV | Your own repository |
 | Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows | Open an issue for the maintainer; do not change it in a PR |
 
-Every PR is reviewed by the maintainer and by a bot that apply `.github/maintainer/MAINTAINER.md`: read its
-verdicts before a non-trivial PR. Changes to the Home or launch path (Home key, boot, return to Home, the
-install scripts) are usually held for a run on a real TV.
+Test changes to the Home or launch path, including boot and the install scripts, on a TV.
 
 ## Workflows
 
@@ -115,8 +111,6 @@ use it and ends with the check to run.
 - [`translation.md`](docs/workflows/translation.md): add a launcher language, or fill strings missing from one.
 - [`theme.md`](docs/workflows/theme.md): add a theme from existing keys, with its screenshot from a real TV.
 - [`addon.md`](docs/workflows/addon.md): add a module-card app that never touches `launcher/`.
-- [`showcase.md`](docs/workflows/showcase.md): list a project that lives in its own repository.
-- [`press.md`](docs/workflows/press.md): add an article and update the four press counts.
 - [`docs-notes.md`](docs/workflows/docs-notes.md): add a troubleshooting entry or a `PROMPT.md` fix, keeping pinned facts.
 - [`input-sources.md`](docs/workflows/input-sources.md): diagnose or change HDMI/AV input switching, with the checklist to run every time.
 - [`perf-ab.md`](docs/workflows/perf-ab.md): an optional check of a launcher change for performance regressions with
@@ -160,7 +154,7 @@ Never do these in a PR:
   workflow that builds or publishes releases is closed.
 - **No root, no getting around app-store protection, no private builds** others cannot reproduce from this repo.
 - **No extras added to the PROMPT flow** beyond debloating and the launcher.
-- **Don't relax `minSdk`** (26) or the launcher's permissions; those are forks for `SHOWCASE.md`.
+- **Don't relax `minSdk`** (26) or the launcher's permissions.
 - **Blur or crop** Wi-Fi names, people's names and cities (the top bar, a theme's `greeting_name`) before a
   screenshot goes anywhere public. No TV Settings screenshots that show accounts, emails or device names.
   From `tools/tv.py --probe`, `getprop` and backups, quote only the model, Android version and firmware build.
@@ -172,7 +166,7 @@ Never do these in a PR:
   `examples: add Epson LS800 laser projector (Askey HA90, Amlogic), Android TV 14`,
   `docs: an HDMI row opens any app that claims the channel MIME type (#805)`,
   `Launcher: show_inputs_pill, to hide the Inputs pill`. The area is the folder or file the change is in:
-  `examples`, `Launcher`, `docs`, `tools`, `tests`, `themes`, `addons`, `SHOWCASE`, `README`, `Press`.
+  `examples`, `Launcher`, `docs`, `tools`, `tests`, `themes`, `addons`, `README`.
 - The body is one or two sentences on what changed and the TV it was tried on, then the template's checklist.
   `Fixes #N` or `Closes #N` when it resolves an issue.
 - One topic per PR. Small is fine. Be kind in reviews.

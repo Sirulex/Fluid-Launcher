@@ -218,7 +218,7 @@ class ToolUsageTest(unittest.TestCase):
 
         read = [path.name for path in TOOLS.glob("*.py") if names_a_script(path)]
         self.assertGreaterEqual(len(read), 8, f"fewer usage blocks read than the tree has: {read}")
-        for name in ("screendiff.py", "flamechart.py", "trace.py", "trace_report.py", "readme_card.py"):
+        for name in ("screendiff.py", "flamechart.py", "trace.py", "trace_report.py"):
             self.assertIn(name, read)
 
     def test_every_install_hint_names_the_venv_pip(self):

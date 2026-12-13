@@ -6,7 +6,7 @@ adaptations described below.** This is a reproducible device note, not a claim
 that all Haier TVs work the same way or a several-day debloat recommendation.
 No root, flashing or factory-menu changes were used.
 
-![Adapted launcher on the TV, with a static wallpaper](haier-hra962x2-home.jpg)
+![Adapted launcher on the TV, with a static wallpaper](https://raw.githubusercontent.com/Sirulex/Fluid-Launcher/ff40401c3b0cb8d83dfc96e2a7bbd567dafe5842/cleanyourtv/docs/devices/haier-hra962x2-home.jpg)
 
 ## Identify this firmware
 

@@ -18,22 +18,22 @@ The core takes a switch only if it changes nothing until a theme or `config.xml`
    `tests/test_launcher_settings_rows.py` reads the layout and the strings, so a row it cannot find in
    that list fails with `[('demoSwitch', 'Demo switch')] != []`.
 5. With the key off, nothing new runs: no receiver, no service, no write, no permission grant in the install
-   script. The bot checks this in the diff, not in the description.
+   script. Check this in the diff.
 6. Add a JVM unit test under `launcher/app/src/test/java/com/gathin/tvhome/` for any logic that can be tested
    without a TV.
 7. Record the change in APK size in the pull request. If the rounded size changes, update the Launcher
-   section and Tools table in `GUIDE.md`, the card's alt text, and `STATS` in `tools/readme_stats.py`.
+   section and Tools table in `GUIDE.md`.
 8. Verify on a real TV with the switch on and off, D-pad from every edge, and attach screenshots.
 9. If you can, run the regression check in [`perf-ab.md`](perf-ab.md) with the
    switch on: a baseline before you start, your build after, and the numbers in the PR. It's optional, but welcome.
 
 Anything TV-specific goes in `config.xml` or a theme, not in code. A bug fix that corrects wrong behaviour needs
 no switch. A switch does not bring a new permission either: the shared launcher holds the ones its features need,
-and one that asks for another in the manifest belongs in a fork with one row in `SHOWCASE.md`. No new dependencies in
+and one that asks for another in the manifest belongs in a fork. No new dependencies in
 `launcher/app/build.gradle` without an issue first.
 
 Then run the tests with the checkout's venv: `tools/venv/bin/python -m unittest discover -s tests -v`.
 [the guide's build instructions](../../GUIDE.md) builds it, and it is where `tools/requirements.txt` puts the
 `adb_shell` the suite imports - under the system `python3` those checks skip and the run still says OK. The
-picture, card and wallpaper checks need Pillow as well: `tools/requirements-perf.txt` adds it, and without it
+picture and wallpaper checks need Pillow as well: `tools/requirements-perf.txt` adds it, and without it
 they are reported as skips, not failures.

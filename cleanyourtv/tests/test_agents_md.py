@@ -125,7 +125,7 @@ class AgentsPathsTest(unittest.TestCase):
     def test_it_names_paths_at_all(self):
         # A parser that silently finds nothing would make the test above pass for any text.
         paths = [p for _, p in named_paths()]
-        for expected in ("PROMPT.md", "tools/disable.sh", ".github/maintainer/MAINTAINER.md", "examples/README.md"):
+        for expected in ("PROMPT.md", "tools/disable.sh", "launcher/build-and-install.sh", "examples/README.md"):
             self.assertIn(expected, paths)
 
 
@@ -211,7 +211,8 @@ class WorkflowSuiteCommandTest(unittest.TestCase):
 
     def test_every_recipe_ends_with_the_suite_agents_md_names(self):
         found = self.closing_lines()
-        self.assertGreaterEqual(len(found), 8, "the recipes' closing test line is gone, not fixed")
+        self.assertEqual(set(found), {path.name for path in WORKFLOWS.glob("*.md")} - {"perf-ab.md"},
+                         "a recipe is missing its test command")
         for name, line in found.items():
             with self.subTest(workflow=name):
                 problem = suite_command_problem(line)

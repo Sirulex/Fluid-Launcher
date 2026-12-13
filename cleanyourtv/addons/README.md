@@ -144,8 +144,8 @@ TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py remove weather
   apply: no telemetry without an opt-in, no ads, your own art.
 - **What the repo does not take.** An add-on built on an accessibility service, notification access, READ_LOGS, an overlay, a boot
   receiver, WRITE_SECURE_SETTINGS, input injection or a LAN server stays out (the rule lives in
-  [`MAINTAINER.md`](../.github/maintainer/MAINTAINER.md)), and a design that needs one lives in its own repository, with one row in
-  [`SHOWCASE.md`](../SHOWCASE.md) instead. Network access is asked for in an issue or on the pull
+  [`MAINTAINER.md`](https://github.com/Gathin23/cleanyourtv/blob/b3ba652f81ef752d45ac93a950dd9256a09b3ada/.github/maintainer/MAINTAINER.md)), and a design that needs one lives in its own repository, with one row in
+  [`SHOWCASE.md`](https://github.com/Gathin23/cleanyourtv/blob/b3ba652f81ef752d45ac93a950dd9256a09b3ada/SHOWCASE.md) instead. Network access is asked for in an issue or on the pull
   request before the folder is written, and an add-on whose point is switching wireless debugging
   back on is held rather than merged.
 - **Tested on a real TV.** Say which one in the README and in the table above.
@@ -158,7 +158,7 @@ TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py remove weather
   before this rule; a screenshot for one of them is welcome.
 - **The author maintains it.** Issues about an add-on are assigned to its author. An add-on that
   breaks on current Android TV versions, or goes unmaintained, may be removed. Its history stays in
-  git, and you can keep it going in a fork listed in [`SHOWCASE.md`](../SHOWCASE.md).
+  git, and you can keep it going in a fork listed in [`SHOWCASE.md`](https://github.com/Gathin23/cleanyourtv/blob/b3ba652f81ef752d45ac93a950dd9256a09b3ada/SHOWCASE.md).
 
 ## Adding one
 
