@@ -13,9 +13,7 @@ Android-based devices. Whether it can become your default home app depends on th
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.sirulex.fluidlauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FSirulex%2FFluid-Launcher%22%2C%22author%22%3A%22Sirulex%22%2C%22name%22%3A%22Fluid%20Launcher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5EFluid-Launcher-(arm64-v8a%7Carmeabi-v7a)%5B.%5Dapk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22versionDetection%5C%22%3Afalse%2C%5C%22verifyLatestTag%5C%22%3Atrue%7D%22%7D"><img src="docs/badges/get-it-on-obtainium.png" height="80" alt="Get it on Obtainium"></a>
 </p>
 
-![Fluid Launcher Home with three Continue Watching cards, a blurred backdrop, and the app dock](docs/screenshots/launcher-home.png)
-
-*Home shown on an Android TV emulator with sample apps and Continue Watching entries. [Artwork credits](cleanyourtv/themes/aerial/CREDITS.md)*
+![Fluid Launcher home with the Featured Continue Watching layout, a blurred backdrop, and the app dock](docs/screenshots/launcher-home.png)
 
 ## Features
 
